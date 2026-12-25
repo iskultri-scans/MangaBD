@@ -95,15 +95,18 @@ export default function GenrePage() {
 
   return (
     <PublicLayout genres={genreSlugs}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <header className="pb-6 mb-6 border-b border-[var(--border-color)]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)] mb-1.5">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-12">
+        <header
+          className="pb-6 mb-7 border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--accent)] mb-2">
             Genre Index
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-display ink-display-crimson text-3xl sm:text-5xl font-bold tracking-[-0.03em]">
             {displayName}
           </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1.5">
+          <p className="text-sm text-[var(--text-secondary)] mt-2 max-w-xl">
             Explore curated {displayName.toLowerCase()} titles available on MangaBD.
           </p>
         </header>

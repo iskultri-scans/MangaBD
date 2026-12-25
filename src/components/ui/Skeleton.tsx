@@ -8,15 +8,14 @@ export function Skeleton({ className = '', ...props }: React.HTMLAttributes<HTML
 
 export function MangaCardSkeleton() {
   return (
-    <div
-      className="rounded-lg overflow-hidden border"
-      style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-color)' }}
-    >
-      <Skeleton className="w-full rounded-none" style={{ aspectRatio: '3/4' }} />
-      <div className="p-3 space-y-2">
-        <Skeleton className="h-3 w-1/3" />
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
+    <div className="space-y-2.5">
+      <Skeleton
+        className="w-full rounded-xl border"
+        style={{ aspectRatio: '3/4', borderColor: 'var(--border-hairline)' }}
+      />
+      <div className="space-y-1.5 px-0.5">
+        <Skeleton className="h-3.5 w-4/5 rounded-full" />
+        <Skeleton className="h-3 w-1/2 rounded-full" />
       </div>
     </div>
   );

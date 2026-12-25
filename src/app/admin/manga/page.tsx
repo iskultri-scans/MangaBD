@@ -72,7 +72,10 @@ export default function AdminMangaPage() {
         title="All Manga"
         subtitle={`${allManga.length} total series`}
         actions={
-          <Link href="/admin/manga/add" className="btn-accent inline-flex items-center gap-2 text-sm">
+          <Link
+            href="/admin/manga/add"
+            className="btn-accent min-h-[42px] inline-flex items-center gap-2 text-sm"
+          >
             <PlusCircle size={15} /> Add Manga
           </Link>
         }
@@ -82,7 +85,10 @@ export default function AdminMangaPage() {
         <SearchInput value={search} onChange={setSearch} placeholder="Search manga..." />
       </div>
 
-      <div className="rounded-xl overflow-x-auto border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+      <div
+        className="overflow-x-auto border-y"
+        style={{ borderColor: 'var(--border-hairline)' }}
+      >
         <MangaTable
           manga={currentItems}
           onDelete={setDeleteTarget}

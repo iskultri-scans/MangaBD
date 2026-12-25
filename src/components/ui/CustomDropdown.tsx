@@ -64,10 +64,10 @@ export function CustomDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center justify-between gap-2 w-full rounded-lg outline-none cursor-pointer transition-colors ${sizeClasses}`}
+        className={`flex items-center justify-between gap-2 w-full rounded-full outline-none cursor-pointer transition-colors ${sizeClasses}`}
         style={{
           background: 'var(--bg-secondary)',
-          border: isOpen ? '1px solid var(--accent)' : '1px solid var(--border-color)',
+          border: isOpen ? '1px solid var(--accent)' : '1px solid var(--border-hairline)',
           color: selectedOption ? 'var(--text-primary)' : 'var(--text-muted)',
         }}
       >
@@ -88,15 +88,18 @@ export function CustomDropdown({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.14 }}
-            className={`absolute z-50 mt-1.5 w-full min-w-[180px] rounded-lg overflow-hidden shadow-xl ${
+            className={`absolute z-50 mt-1.5 w-full min-w-[180px] rounded-2xl overflow-hidden ${
               align === 'right' ? 'right-0' : 'left-0'
             }`}
             style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-color)',
+              background: 'var(--glass-bg)',
+              backdropFilter: 'blur(24px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(140%)',
+              border: '1px solid var(--border-strong)',
+              boxShadow: 'var(--shadow-dock)',
             }}
           >
-            <div className="py-1 max-h-[260px] overflow-y-auto no-scrollbar">
+            <div className="p-1.5 max-h-[260px] overflow-y-auto no-scrollbar space-y-0.5">
               {options.map((option) => {
                 const isSelected = option.value === value;
                 return (
@@ -104,11 +107,11 @@ export function CustomDropdown({
                     key={option.value}
                     type="button"
                     onClick={() => handleSelect(option.value)}
-                    className="w-full flex items-center justify-between px-3.5 py-2 text-left transition-colors hover:bg-[var(--bg-subtle)]"
-                    style={{
-                      background: isSelected ? 'var(--accent-glow)' : undefined,
-                      color: isSelected ? 'var(--accent)' : 'var(--text-secondary)',
-                    }}
+                    className={`w-full flex items-center justify-between px-3 min-h-[38px] rounded-xl text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#E11D48]/[0.09] text-[var(--accent)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                    }`}
                   >
                     <span className="flex items-center gap-2 truncate">
                       {option.icon}

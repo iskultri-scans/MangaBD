@@ -29,33 +29,30 @@ export function AgeVerificationModal({ onConfirm, onCancel }: AgeVerificationMod
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md rounded-xl overflow-hidden shadow-2xl toast-enter"
+        className="relative w-full max-w-md rounded-2xl overflow-hidden toast-enter"
         style={{
-          background: 'var(--bg-secondary)',
+          background: 'var(--glass-bg)',
+          backdropFilter: 'blur(24px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(140%)',
           border: '1px solid var(--border-strong)',
+          boxShadow: 'var(--shadow-dock)',
         }}
       >
         <button
           type="button"
           onClick={onCancel}
-          className="absolute top-3 right-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+          className="absolute top-3 right-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
           aria-label="Close modal"
         >
           <X size={18} />
         </button>
 
         <div className="p-6 sm:p-8 text-center">
-          <div
-            className="w-12 h-12 mx-auto mb-4 rounded-lg flex items-center justify-center"
-            style={{
-              background: 'var(--accent-glow)',
-              border: '1px solid var(--accent)',
-            }}
-          >
-            <ShieldAlert size={24} className="text-[var(--accent)]" />
+          <div className="w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center border border-[#E11D48]/35 bg-[#E11D48]/[0.1]">
+            <ShieldAlert size={22} className="text-[var(--accent)]" />
           </div>
 
-          <h2 id="age-verify-title" className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] mb-2">
+          <h2 id="age-verify-title" className="font-display ink-display-crimson text-2xl font-bold tracking-[-0.025em] mb-2">
             Enable Adult Mode (18+)
           </h2>
           <p className="text-sm text-[var(--text-secondary)] mb-5 leading-relaxed">
@@ -64,31 +61,31 @@ export function AgeVerificationModal({ onConfirm, onCancel }: AgeVerificationMod
           </p>
 
           <div
-            className="text-left rounded-lg p-3.5 mb-5 space-y-2.5"
-            style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}
+            className="text-left border-y py-3.5 mb-5 space-y-2.5"
+            style={{ borderColor: 'var(--border-hairline)' }}
           >
             <div className="flex items-start gap-2.5">
               <Eye size={14} className="text-[var(--accent)] mt-0.5 shrink-0" />
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Adult-tagged series are displayed and clearly marked with an 18+ indicator.
               </p>
             </div>
             <div className="flex items-start gap-2.5">
-              <EyeOff size={14} className="text-emerald-500 mt-0.5 shrink-0" />
-              <p className="text-xs text-[var(--text-secondary)]">
+              <EyeOff size={14} className="text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Switch back to Family Mode anytime from the top navigation bar.
               </p>
             </div>
           </div>
 
-          <label className="flex items-center justify-center gap-2.5 cursor-pointer mb-5">
+          <label className="flex items-center justify-center gap-2.5 min-h-[44px] cursor-pointer mb-5">
             <input
               type="checkbox"
               checked={checked}
               onChange={(e) => setChecked(e.target.checked)}
-              className="w-4 h-4 rounded accent-[var(--accent)]"
+              className="w-[18px] h-[18px] rounded accent-[var(--accent)] shrink-0"
             />
-            <span className="text-xs text-[var(--text-secondary)]">
+            <span className="text-xs text-[var(--text-secondary)] text-left leading-snug">
               I confirm that I am 18+ and consent to viewing mature content.
             </span>
           </label>
@@ -97,12 +94,7 @@ export function AgeVerificationModal({ onConfirm, onCancel }: AgeVerificationMod
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 px-4 py-2.5 min-h-[42px] rounded-lg text-sm font-semibold transition-colors cursor-pointer"
-              style={{
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-secondary)',
-              }}
+              className="flex-1 btn-tactile-secondary px-4 min-h-[44px] text-sm font-semibold cursor-pointer"
             >
               Cancel
             </button>
@@ -110,7 +102,7 @@ export function AgeVerificationModal({ onConfirm, onCancel }: AgeVerificationMod
               type="button"
               onClick={onConfirm}
               disabled={!checked}
-              className="flex-1 btn-accent flex items-center justify-center gap-2 text-sm min-h-[42px] cursor-pointer"
+              className="flex-1 btn-accent flex items-center justify-center gap-2 text-sm min-h-[44px] cursor-pointer disabled:opacity-50"
             >
               <Check size={16} />
               Enable Adult Mode

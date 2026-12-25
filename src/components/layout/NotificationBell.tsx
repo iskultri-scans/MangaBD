@@ -67,9 +67,9 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
       <button
         type="button"
         onClick={togglePanel}
-        className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg transition-colors relative cursor-pointer ${
+        className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full transition-colors relative cursor-pointer ${
           open
-            ? 'text-[var(--accent)] bg-[var(--accent-glow)]'
+            ? 'text-[var(--accent)] bg-[#E11D48]/[0.1]'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
         }`}
         aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
@@ -80,7 +80,7 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
         <Bell size={18} />
         {unreadCount > 0 && (
           <span
-            className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-md flex items-center justify-center font-mono-num text-[10px] font-bold text-white leading-none"
+            className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center font-mono-num tabular-nums text-[10px] font-bold text-white leading-none"
             style={{ background: 'var(--accent)' }}
           >
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -99,26 +99,26 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
           <div
             role="dialog"
             aria-label="Notifications panel"
-            className="fixed left-3 right-3 top-[62px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-xl overflow-hidden shadow-2xl z-[80]"
+            className="fixed left-3 right-3 top-[62px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-2xl overflow-hidden z-[80]"
             style={{
-              background: 'var(--bg-secondary)',
+              background: 'var(--glass-bg)',
+              backdropFilter: 'blur(24px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(140%)',
               border: '1px solid var(--border-strong)',
+              boxShadow: 'var(--shadow-dock)',
             }}
           >
             {/* Header */}
             <div
               className="flex items-center justify-between px-4 py-3 border-b"
-              style={{ borderColor: 'var(--border-color)' }}
+              style={{ borderColor: 'var(--border-hairline)' }}
             >
               <div className="flex items-center gap-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-primary)]">
                   Notifications
                 </h3>
                 {unreadCount > 0 && (
-                  <span
-                    className="px-1.5 py-0.5 rounded text-[10px] font-mono-num font-bold"
-                    style={{ background: 'var(--accent-glow)', color: 'var(--accent)' }}
-                  >
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num tabular-nums font-bold bg-[#E11D48]/[0.1] text-[var(--accent)]">
                     {unreadCount} new
                   </span>
                 )}
@@ -129,7 +129,7 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
                   <button
                     type="button"
                     onClick={markAllAsRead}
-                    className="px-2 py-1 rounded text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-glow)] flex items-center gap-1 transition-colors cursor-pointer"
+                    className="px-2.5 min-h-[32px] rounded-full text-xs font-medium text-[var(--accent)] hover:bg-[#E11D48]/[0.1] flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     <Check size={12} />
                     Mark all
@@ -138,7 +138,7 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
                 <button
                   type="button"
                   onClick={refreshNotifications}
-                  className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                  className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                   aria-label="Refresh notifications"
                   title="Refresh"
                 >
@@ -147,7 +147,7 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
                 <button
                   type="button"
                   onClick={closePanel}
-                  className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                  className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                   aria-label="Close notifications"
                 >
                   <X size={15} />
@@ -157,40 +157,37 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
 
             {/* Filter Tabs */}
             <div
-              className="flex items-center gap-1 px-3 py-2 border-b"
-              style={{ borderColor: 'var(--border-color)', background: 'var(--bg-primary)' }}
+              className="flex items-center gap-1.5 px-3.5 py-2.5 border-b"
+              style={{ borderColor: 'var(--border-hairline)' }}
             >
               <button
                 type="button"
                 onClick={() => setTab('all')}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3 min-h-[32px] rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   tab === 'all'
-                    ? 'text-[var(--text-primary)] bg-[var(--bg-secondary)] shadow-xs'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
                 }`}
               >
-                All <span className="font-mono-num">({notifications.length})</span>
+                All <span className="font-mono-num tabular-nums opacity-85">({notifications.length})</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTab('unread')}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3 min-h-[32px] rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   tab === 'unread'
-                    ? 'text-[var(--accent)] bg-[var(--bg-secondary)] shadow-xs'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
                 }`}
               >
-                Unread <span className="font-mono-num">({unreadCount})</span>
+                Unread <span className="font-mono-num tabular-nums opacity-85">({unreadCount})</span>
               </button>
             </div>
 
             {/* Notification Items */}
-            <div
-              className="max-h-[60vh] sm:max-h-80 overflow-y-auto divide-y"
-              style={{ borderColor: 'var(--border-color)' }}
-            >
+            <div className="max-h-[60vh] sm:max-h-80 overflow-y-auto divide-y divide-[var(--border-hairline)]">
               {visibleNotifications.length === 0 ? (
-                <div className="p-7 text-center">
+                <div className="p-8 text-center">
                   <Bell size={22} className="mx-auto text-[var(--text-muted)] mb-2" />
                   <p className="text-xs font-medium text-[var(--text-secondary)]">
                     {tab === 'unread' ? 'All caught up — no unread alerts' : 'No notifications yet'}
@@ -203,29 +200,24 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
                     <div
                       key={notif.id}
                       onClick={() => markAsRead(notif.id)}
-                      className="relative flex items-start gap-3 p-3.5 hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
-                      style={{
-                        background: unread ? 'var(--accent-glow)' : 'transparent',
-                      }}
+                      className={`relative flex items-start gap-3 p-3.5 hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer ${
+                        unread ? 'bg-[#E11D48]/[0.05]' : ''
+                      }`}
                     >
                       {unread && (
                         <span
-                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--accent)]"
+                          className="absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-r bg-[var(--accent)]"
                           aria-hidden="true"
                         />
                       )}
                       <span
-                        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                        style={{
-                          background: 'var(--bg-primary)',
-                          border: '1px solid var(--border-color)',
-                        }}
+                        className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 border border-[var(--border-hairline)]"
                       >
                         {getIcon(notif.type)}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
                             {getTypeLabel(notif.type)}
                           </span>
                           {unread && (
@@ -278,8 +270,8 @@ export function NotificationBell({ isOpen, onToggle, onClose }: NotificationBell
 
             {/* Footer */}
             <div
-              className="px-4 py-2.5 border-t flex items-center justify-between text-xs"
-              style={{ borderColor: 'var(--border-color)', background: 'var(--bg-primary)' }}
+              className="px-4 py-3 border-t flex items-center justify-between text-xs"
+              style={{ borderColor: 'var(--border-hairline)' }}
             >
               <Link
                 href="/blog"

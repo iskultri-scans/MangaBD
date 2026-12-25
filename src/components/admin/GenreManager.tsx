@@ -56,43 +56,51 @@ export function GenreManager({ genres, onAdd, onUpdate, onDelete }: GenreManager
   return (
     <div>
       {/* Add Genre */}
-      <div className="flex gap-3 mb-6">
+      <div className="flex flex-col sm:flex-row gap-2.5 mb-7">
         <input
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="New genre name..."
-          className="flex-1 px-3.5 py-2.5 rounded-lg text-sm outline-none border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)]"
+          className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl text-sm outline-none border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] transition-colors"
           onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
         />
         <button
+          type="button"
           onClick={handleAdd}
           disabled={loading || !newName.trim()}
-          className="btn-accent flex items-center gap-2 text-sm"
+          className="btn-accent min-h-[44px] inline-flex items-center justify-center gap-2 text-sm cursor-pointer shrink-0"
         >
-          <Plus size={16} /> Add
+          <Plus size={16} /> Add Genre
         </button>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto">
+      <div
+        className="overflow-x-auto border-y"
+        style={{ borderColor: 'var(--border-hairline)' }}
+      >
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[var(--border-color)]">
-              <th className="text-left py-3 px-3 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Name</th>
-              <th className="text-left py-3 px-3 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Slug</th>
-              <th className="text-left py-3 px-3 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Count</th>
-              <th className="text-right py-3 px-3 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Actions</th>
+            <tr className="border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+              <th className="text-left py-3 px-3 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Name</th>
+              <th className="text-left py-3 px-3 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Slug</th>
+              <th className="text-left py-3 px-3 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Count</th>
+              <th className="text-right py-3 px-3 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
             {genres.map((genre) => (
-              <tr key={genre.id} className="border-b last:border-0 border-[var(--border-color)] hover:bg-[var(--bg-subtle)] transition-colors">
+              <tr
+                key={genre.id}
+                className="border-b last:border-0 hover:bg-[var(--bg-subtle)] transition-colors"
+                style={{ borderColor: 'var(--border-hairline)' }}
+              >
                 <td className="py-2.5 px-3">
                   {editingId === genre.id ? (
                     <input
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="px-2.5 py-1 rounded text-sm outline-none border border-[var(--accent)] bg-[var(--bg-primary)] text-[var(--text-primary)]"
+                      className="min-h-[40px] px-3 py-1.5 rounded-lg text-sm outline-none border border-[var(--accent)] bg-[var(--bg-secondary)] text-[var(--text-primary)] w-full max-w-xs"
                       onKeyDown={(e) => e.key === 'Enter' && handleUpdate(genre.id)}
                       autoFocus
                     />
@@ -101,26 +109,34 @@ export function GenreManager({ genres, onAdd, onUpdate, onDelete }: GenreManager
                   )}
                 </td>
                 <td className="py-2.5 px-3 font-mono-num text-xs text-[var(--text-muted)]">{genre.slug}</td>
-                <td className="py-2.5 px-3 font-mono-num text-[var(--text-secondary)]">{genre.mangaCount}</td>
+                <td className="py-2.5 px-3 font-mono-num tabular-nums text-[var(--text-secondary)]">{genre.mangaCount}</td>
                 <td className="py-2.5 px-3">
-                  <div className="flex items-center justify-end gap-1.5">
+                  <div className="flex items-center justify-end gap-1">
                     {editingId === genre.id ? (
-                      <button onClick={() => handleUpdate(genre.id)} className="text-xs text-[var(--accent)] font-semibold px-2 py-1">
+                      <button
+                        type="button"
+                        onClick={() => handleUpdate(genre.id)}
+                        className="min-h-[38px] px-3.5 rounded-full text-xs bg-[var(--accent)] text-white font-semibold cursor-pointer"
+                      >
                         Save
                       </button>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => { setEditingId(genre.id); setEditName(genre.name); }}
-                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                        aria-label={`Edit ${genre.name}`}
                       >
-                        <Edit size={14} />
+                        <Edit size={15} />
                       </button>
                     )}
                     <button
+                      type="button"
                       onClick={() => setDeleteTarget(genre)}
-                      className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 transition-colors"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      aria-label={`Delete ${genre.name}`}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={15} />
                     </button>
                   </div>
                 </td>

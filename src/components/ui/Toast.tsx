@@ -48,10 +48,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg shadow-xl min-w-[260px] max-w-sm"
+            className="toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl min-w-[260px] max-w-sm"
             style={{
-              background: 'var(--bg-secondary)',
+              background: 'var(--glass-bg)',
+              backdropFilter: 'blur(24px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(140%)',
               border: '1px solid var(--border-strong)',
+              boxShadow: 'var(--shadow-dock)',
             }}
           >
             {iconMap[toast.type]}
@@ -61,7 +64,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => removeToast(toast.id)}
-              className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="min-w-[30px] min-h-[30px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
               aria-label="Dismiss notification"
             >
               <X size={14} />

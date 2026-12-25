@@ -246,8 +246,8 @@ export function MangaForm({
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-lg text-sm outline-none transition-colors border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)]';
-  const labelClass = 'block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5';
+    'w-full min-h-[44px] px-4 py-2.5 rounded-xl text-sm outline-none transition-colors border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]';
+  const labelClass = 'block text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)] mb-1.5';
 
   const statusLabel = (s: string | null) => {
     if (s === 'Publishing') return 'Ongoing';
@@ -259,29 +259,32 @@ export function MangaForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5 w-full max-w-full sm:max-w-2xl">
       {/* Auto-Fill Metadata (MAL -> AniList -> MangaDex) */}
-      <div className="rounded-xl p-4 sm:p-5 border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <Sparkles size={16} className="text-[var(--accent)]" />
-            <span className="text-sm font-semibold text-[var(--text-primary)]">
-              Auto-Fill Manga Metadata
+      <div
+        className="pb-6 border-b space-y-3.5"
+        style={{ borderColor: 'var(--border-hairline)' }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Sparkles size={15} className="text-[var(--accent)] shrink-0" />
+            <span className="font-display text-base font-semibold text-[var(--text-primary)]">
+              Auto-Fill Metadata
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold uppercase tracking-wider">
+            <span className="text-[11px] text-[var(--text-muted)]">
               MAL · AniList · MangaDex
             </span>
           </div>
           {autoFillSource && (
             <div className="flex items-center gap-1.5">
-              <span className="font-mono-num text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="font-mono-num text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                 Filled: {autoFillSource}
               </span>
               <button
                 type="button"
                 onClick={() => setAutoFillSource(null)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
                 aria-label="Clear auto-fill badge"
               >
-                <X size={12} />
+                <X size={13} />
               </button>
             </div>
           )}
@@ -291,7 +294,7 @@ export function MangaForm({
           <button
             type="button"
             onClick={() => setShowSearch(true)}
-            className="btn-accent flex items-center gap-2 text-sm w-full justify-center cursor-pointer"
+            className="btn-accent min-h-[44px] flex items-center gap-2 text-sm w-full justify-center cursor-pointer"
           >
             <Search size={15} />
             Search Manga &amp; Auto-Fill
@@ -312,10 +315,10 @@ export function MangaForm({
                         runSearch(searchQuery, opt.id);
                       }
                     }}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+                    className={`px-3.5 min-h-[36px] rounded-full text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'border-[var(--accent)] bg-[var(--accent-glow)] text-[var(--accent)]'
-                        : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                        ? 'border-[var(--accent)] bg-[#E11D48]/[0.1] text-[var(--accent)]'
+                        : 'border-[var(--border-hairline)] bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     {opt.label}
@@ -324,39 +327,41 @@ export function MangaForm({
               })}
             </div>
 
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Type manga name... e.g. Solo Leveling, One Piece"
-                  className="w-full pl-9 pr-4 py-2.5 rounded-lg text-sm outline-none border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)]"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl text-sm outline-none border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] transition-colors"
                 />
               </div>
-              <button
-                type="button"
-                onClick={() => runSearch(searchQuery)}
-                disabled={searching || searchQuery.trim().length < 2}
-                className="btn-accent text-sm flex items-center gap-1.5 cursor-pointer"
-              >
-                {searching ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
-                Search
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowSearch(false);
-                  setSearchResults([]);
-                  setSearchMessage(null);
-                }}
-                className="px-3 py-2.5 rounded-lg text-sm border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                aria-label="Collapse metadata search"
-              >
-                <X size={14} />
-              </button>
+              <div className="flex gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => runSearch(searchQuery)}
+                  disabled={searching || searchQuery.trim().length < 2}
+                  className="btn-accent min-h-[44px] flex-1 sm:flex-none text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {searching ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
+                  Search
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSearch(false);
+                    setSearchResults([]);
+                    setSearchMessage(null);
+                  }}
+                  className="btn-tactile-secondary min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  aria-label="Collapse metadata search"
+                >
+                  <X size={15} />
+                </button>
+              </div>
             </div>
 
             <AnimatePresence>
@@ -367,7 +372,10 @@ export function MangaForm({
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden"
                 >
-                  <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+                  <div
+                    className="divide-y border-y max-h-80 overflow-y-auto pr-1"
+                    style={{ borderColor: 'var(--border-hairline)' }}
+                  >
                     {searchResults.map((result, idx) => {
                       const key = resultKey(result, idx);
                       const isFilling = searching && selectedKey === key;
@@ -377,45 +385,45 @@ export function MangaForm({
                           type="button"
                           onClick={() => handleAutoFill(result, key)}
                           disabled={isFilling}
-                          className="w-full flex items-start gap-3 p-3 rounded-lg text-left border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+                          className="w-full flex items-start gap-3 py-3 px-2 text-left hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                           style={{ opacity: isFilling ? 0.6 : 1 }}
                         >
-                          <div className="flex-shrink-0 w-10 h-14 rounded overflow-hidden bg-[var(--bg-subtle)]">
+                          <span className="block flex-shrink-0 w-10 h-14 rounded-md overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                             <img
                               src={result.images?.webp?.image_url || result.images?.jpg?.image_url || ''}
                               alt={result.title}
                               className="w-full h-full object-cover"
                               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                             />
-                          </div>
+                          </span>
 
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                          <span className="block flex-1 min-w-0">
+                            <span className="flex items-center gap-2">
+                              <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
                                 {result.title}
-                              </p>
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] font-mono-num shrink-0">
+                              </span>
+                              <span className="text-[11px] text-[var(--text-muted)] font-mono-num shrink-0">
                                 {sourceBadgeLabel(result.source)}
                               </span>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--text-muted)] mt-0.5">
+                            </span>
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--text-muted)] mt-0.5">
                               {result.type && <span>{result.type}</span>}
                               <span>· {statusLabel(result.status)}</span>
                               {result.chapters && <span className="font-mono-num">· {result.chapters} ch</span>}
-                              {result.score && <span className="font-mono-num text-amber-500">★ {result.score}</span>}
-                            </div>
+                              {result.score && <span className="font-mono-num text-amber-600 dark:text-amber-400">★ {result.score}</span>}
+                            </span>
                             {result.authors?.length > 0 && (
-                              <p className="text-xs text-[var(--text-secondary)] mt-0.5 truncate">
+                              <span className="block text-xs text-[var(--text-secondary)] mt-0.5 truncate">
                                 {result.authors.map((a) => a.name).join(', ')}
-                              </p>
+                              </span>
                             )}
-                            <p className="text-[11px] text-[var(--text-muted)] mt-1 line-clamp-2">
+                            <span className="block text-[11px] text-[var(--text-muted)] mt-1 line-clamp-2">
                               {result.synopsis?.replace(/<[^>]+>/g, '').replace(/\[Written by MAL Rewrite\]/g, '').trim() || 'No description'}
-                            </p>
-                          </div>
+                            </span>
+                          </span>
 
                           {isFilling && (
-                            <Loader2 size={14} className="animate-spin text-[var(--accent)] flex-shrink-0 mt-1" />
+                            <Loader2 size={15} className="animate-spin text-[var(--accent)] flex-shrink-0 mt-1" />
                           )}
                         </button>
                       );
@@ -447,7 +455,7 @@ export function MangaForm({
       {/* Title EN with quick inline Auto-Fill trigger */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
             Title (EN) *
           </label>
           {form.title.trim().length >= 2 && (
@@ -489,10 +497,10 @@ export function MangaForm({
           <button
             type="button"
             onClick={() => setAutoSlug(!autoSlug)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
+            className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
               autoSlug
-                ? 'border-[var(--accent)] bg-[var(--accent-glow)] text-[var(--accent)]'
-                : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-muted)]'
+                ? 'border-[var(--accent)] bg-[#E11D48]/[0.1] text-[var(--accent)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'
             }`}
           >
             {autoSlug ? 'Auto' : 'Manual'}
@@ -516,7 +524,7 @@ export function MangaForm({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mt-2.5 relative w-32 h-44 rounded-lg overflow-hidden border border-[var(--border-color)]"
+              className="mt-2.5 relative w-32 h-44 rounded-lg overflow-hidden border border-[var(--border-hairline)]"
             >
               <img src={form.coverImage} alt="Cover preview" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             </motion.div>
@@ -534,7 +542,7 @@ export function MangaForm({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mt-2.5 relative w-full h-32 rounded-lg overflow-hidden border border-[var(--border-color)]"
+              className="mt-2.5 relative w-full h-32 rounded-lg overflow-hidden border border-[var(--border-hairline)]"
             >
               <img src={form.bannerImage} alt="Banner preview" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             </motion.div>
@@ -545,7 +553,10 @@ export function MangaForm({
       {/* Genres */}
       <div>
         <label className={labelClass}>Genres *</label>
-        <div className="max-h-48 overflow-y-auto p-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+        <div
+          className="max-h-52 overflow-y-auto py-3 border-y"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
           <div className="flex flex-wrap gap-2">
             {genres.map((g) => {
               const selected = form.genres.includes(g.name);
@@ -554,10 +565,10 @@ export function MangaForm({
                   key={g.slug}
                   type="button"
                   onClick={() => handleGenreToggle(g.name)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                  className={`px-3.5 min-h-[38px] rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                     selected
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
-                      : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                      : 'border-[var(--border-hairline)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {g.name}
@@ -569,7 +580,7 @@ export function MangaForm({
                 key={`auto-${g}`}
                 type="button"
                 onClick={() => handleGenreToggle(g)}
-                className="px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--accent)] bg-[var(--accent-glow)] text-[var(--accent)] cursor-pointer"
+                className="px-3.5 min-h-[38px] rounded-full text-xs font-medium border border-[var(--accent)] bg-[#E11D48]/[0.1] text-[var(--accent)] cursor-pointer"
                 title="Click to remove"
               >
                 {g} <span className="text-[10px] opacity-75">×</span>
@@ -640,50 +651,50 @@ export function MangaForm({
       </div>
 
       {/* Flags */}
-      <div className="flex flex-wrap gap-5 pt-1">
-        <label className="flex items-center gap-2 cursor-pointer">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 pt-1">
+        <label className="flex items-center gap-2.5 min-h-[44px] cursor-pointer">
           <input
             type="checkbox"
             checked={form.featured}
             onChange={(e) => handleCheckbox('featured', e.target.checked)}
-            className="w-4 h-4 rounded accent-[var(--accent)]"
+            className="w-[18px] h-[18px] rounded accent-[var(--accent)]"
           />
-          <span className="text-sm text-[var(--text-secondary)]">Featured (Hero Carousel)</span>
+          <span className="text-sm text-[var(--text-primary)]">Featured (Hero Carousel)</span>
         </label>
-        <label className="flex items-center gap-2 cursor-pointer">
+        <label className="flex items-center gap-2.5 min-h-[44px] cursor-pointer">
           <input
             type="checkbox"
             checked={form.trending}
             onChange={(e) => handleCheckbox('trending', e.target.checked)}
-            className="w-4 h-4 rounded accent-[var(--accent)]"
+            className="w-[18px] h-[18px] rounded accent-[var(--accent)]"
           />
-          <span className="text-sm text-[var(--text-secondary)]">Trending</span>
+          <span className="text-sm text-[var(--text-primary)]">Trending</span>
         </label>
       </div>
 
       {/* Adult Content */}
       <div
-        className={`rounded-xl p-4 border transition-colors ${
+        className={`border-y py-4 transition-colors ${
           form.isAdult
-            ? 'border-red-500/35 bg-red-500/10'
-            : 'border-[var(--border-color)] bg-[var(--bg-secondary)]'
+            ? 'border-[#E11D48]/35 bg-[#E11D48]/[0.05] px-3'
+            : 'border-[var(--border-hairline)]'
         }`}
       >
-        <label className="flex items-start gap-3 cursor-pointer">
+        <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
           <input
             type="checkbox"
             checked={form.isAdult}
             onChange={(e) => handleCheckbox('isAdult', e.target.checked)}
-            className="w-4 h-4 mt-0.5 rounded accent-[var(--accent)] flex-shrink-0"
+            className="w-[18px] h-[18px] mt-0.5 rounded accent-[var(--accent)] flex-shrink-0"
           />
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <ShieldAlert size={15} className="text-[var(--accent)]" />
+              <ShieldAlert size={15} className="text-[var(--accent)] shrink-0" />
               <span className="text-sm font-semibold text-[var(--text-primary)]">
                 Adult Content (18+)
               </span>
             </div>
-            <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
               This title contains 18+ mature content. It remains hidden in Family Mode and appears only when 18+ Mode is enabled.
             </p>
           </div>
@@ -694,7 +705,7 @@ export function MangaForm({
       <button
         type="submit"
         disabled={loading}
-        className="btn-accent w-full py-3 text-sm cursor-pointer"
+        className="btn-accent w-full min-h-[48px] py-3 text-sm cursor-pointer"
       >
         {loading ? 'Saving...' : submitLabel}
       </button>

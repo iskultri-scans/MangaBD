@@ -63,19 +63,19 @@ export function PWAInstallPrompt() {
   if (isStandalone || !showPrompt) return null;
 
   return (
-    <div className="fixed bottom-20 lg:bottom-4 left-4 right-4 z-50 mx-auto max-w-md toast-enter">
+    <div className="fixed bottom-20 lg:bottom-5 left-4 right-4 z-50 mx-auto max-w-md toast-enter">
       <div
-        className="rounded-xl p-4 shadow-xl"
+        className="rounded-2xl p-4 sm:p-5"
         style={{
-          background: 'var(--bg-secondary)',
+          background: 'var(--glass-bg)',
+          backdropFilter: 'blur(24px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(140%)',
           border: '1px solid var(--border-strong)',
+          boxShadow: 'var(--shadow-dock)',
         }}
       >
         <div className="flex items-start gap-3">
-          <div
-            className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: 'var(--accent-glow)' }}
-          >
+          <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-[#E11D48]/30 bg-[#E11D48]/[0.1]">
             <Smartphone size={18} className="text-[var(--accent)]" />
           </div>
 
@@ -97,7 +97,7 @@ export function PWAInstallPrompt() {
           <button
             type="button"
             onClick={handleDismiss}
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors shrink-0 cursor-pointer"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0 cursor-pointer"
             aria-label="Dismiss install prompt"
           >
             <X size={16} />
@@ -108,7 +108,7 @@ export function PWAInstallPrompt() {
           <button
             type="button"
             onClick={handleInstall}
-            className="mt-3 w-full btn-accent flex items-center justify-center gap-2 text-xs py-2.5 cursor-pointer"
+            className="mt-3.5 w-full btn-accent min-h-[42px] flex items-center justify-center gap-2 text-xs font-semibold cursor-pointer"
           >
             <Download size={15} />
             Install App

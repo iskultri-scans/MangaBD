@@ -100,7 +100,7 @@ function ReaderPageImage({
           <button
             type="button"
             onClick={handleRetry}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors cursor-pointer"
+            className="btn-accent min-h-[42px] px-5 inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
           >
             <RotateCcw size={13} />
             Retry Page {page.pageNumber}
@@ -131,7 +131,7 @@ function ReaderPageImage({
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
               onDragStart={(e) => e.preventDefault()}
-              className="protected-page-img absolute inset-0 z-10 pointer-events-auto bg-transparent touch-pan-y select-none"
+              className="protected-page-img absolute inset-0 z-10 pointer-events-auto bg-transparent touch-auto select-none"
             />
           )}
         </>
@@ -259,11 +259,11 @@ export default function ChapterReaderPage() {
 
   if (manga.isAdult) {
     return (
-      <div className="min-h-screen bg-[#0B0B0E] text-white flex flex-col items-center justify-center px-4 text-center">
-        <div className="w-16 h-16 mb-5 rounded-xl border border-red-500/30 bg-red-500/10 flex items-center justify-center">
+      <div className="min-h-screen bg-[#060608] text-white flex flex-col items-center justify-center px-5 text-center">
+        <div className="w-16 h-16 mb-5 rounded-full border border-[#E11D48]/30 bg-[#E11D48]/[0.1] flex items-center justify-center">
           <ShieldAlert size={28} className="text-[var(--accent)]" />
         </div>
-        <h1 className="font-display text-2xl font-bold mb-2">18+ Restricted Content</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight mb-2">18+ Restricted Content</h1>
         <p className="text-sm text-zinc-400 max-w-md mb-6">
           This series is marked as mature (18+) and is hidden while Family Mode is active.
         </p>
@@ -299,22 +299,22 @@ export default function ChapterReaderPage() {
 
   return (
     <div className="min-h-screen bg-[#0B0B0E] text-white flex flex-col">
-      {/* Top Sticky Reader Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#131317]/95 backdrop-blur-md">
-        <div className="max-w-4xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      {/* Compact Frosted Hairline Sticky Reader Bar */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#060608]/88 backdrop-blur-xl">
+        <div className="max-w-4xl mx-auto px-2.5 sm:px-5 h-12 sm:h-[52px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Link
               href={`/manga/${slug}`}
-              className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-zinc-100 transition-colors"
+              className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-full text-[11px] font-medium bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.08] text-zinc-100 transition-colors"
               title="All chapters"
             >
-              <List size={14} />
-              <span className="hidden sm:inline">All chapters</span>
+              <List size={13} />
+              <span className="hidden sm:inline">Chapters</span>
             </Link>
 
             <div className="min-w-0">
-              <p className="text-[11px] text-zinc-400 truncate">{manga.title}</p>
-              <h1 className="text-xs sm:text-sm font-semibold text-white truncate">
+              <p className="text-[10px] text-zinc-400 truncate leading-tight">{manga.title}</p>
+              <h1 className="text-xs font-semibold text-white truncate leading-tight">
                 Ch. {activeChapter.chapterNumber}
                 {activeChapter.title &&
                 activeChapter.title.toLowerCase() !== `chapter ${activeChapter.chapterNumber}`
@@ -324,9 +324,9 @@ export default function ChapterReaderPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {pages.length > 0 && (
-              <span className="font-mono-num text-[11px] text-zinc-400 px-1.5 sm:px-2">
+              <span className="font-mono-num text-[11px] text-zinc-300 px-2 py-1 rounded-full bg-white/[0.05] border border-white/[0.06]">
                 {currentPageIdx + 1}/{pages.length}
               </span>
             )}
@@ -334,14 +334,14 @@ export default function ChapterReaderPage() {
             {prevChapter ? (
               <Link
                 href={`/read/${slug}/${prevChapter.chapterNumber}`}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 inline-flex items-center gap-1 transition-colors"
+                className="min-w-[34px] min-h-[34px] px-2 sm:px-2.5 rounded-full text-xs font-medium bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.08] inline-flex items-center justify-center gap-1 transition-colors"
                 aria-label={`Previous chapter ${prevChapter.chapterNumber}`}
               >
                 <ChevronLeft size={14} />
                 <span className="hidden sm:inline">Prev</span>
               </Link>
             ) : (
-              <span className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 text-zinc-600 inline-flex items-center gap-1 cursor-not-allowed">
+              <span className="min-w-[34px] min-h-[34px] px-2 sm:px-2.5 rounded-full text-xs font-medium bg-white/[0.03] text-zinc-600 border border-white/[0.05] inline-flex items-center justify-center gap-1 cursor-not-allowed">
                 <ChevronLeft size={14} />
                 <span className="hidden sm:inline">Prev</span>
               </span>
@@ -350,14 +350,14 @@ export default function ChapterReaderPage() {
             {nextChapter ? (
               <Link
                 href={`/read/${slug}/${nextChapter.chapterNumber}`}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white inline-flex items-center gap-1 transition-colors"
+                className="min-w-[34px] min-h-[34px] px-2.5 sm:px-3 rounded-full text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white inline-flex items-center justify-center gap-1 transition-colors"
                 aria-label={`Next chapter ${nextChapter.chapterNumber}`}
               >
                 <span className="hidden sm:inline">Next</span>
                 <ChevronRight size={14} />
               </Link>
             ) : (
-              <span className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 text-zinc-600 inline-flex items-center gap-1 cursor-not-allowed">
+              <span className="min-w-[34px] min-h-[34px] px-2.5 sm:px-3 rounded-full text-xs font-medium bg-white/[0.03] text-zinc-600 border border-white/[0.05] inline-flex items-center justify-center gap-1 cursor-not-allowed">
                 <span className="hidden sm:inline">Next</span>
                 <ChevronRight size={14} />
               </span>
@@ -388,10 +388,10 @@ export default function ChapterReaderPage() {
             </div>
           </div>
         ) : (
-          <div className="max-w-lg mx-auto px-4 py-20 text-center">
-            <div className="rounded-xl border border-white/10 bg-[#131317] p-6 sm:p-8">
+          <div className="max-w-lg mx-auto px-5 py-20 text-center">
+            <div className="border-y border-white/[0.08] py-10">
               <ExternalLink size={28} className="mx-auto mb-3 text-[var(--accent)]" />
-              <h2 className="font-display text-xl font-bold mb-2">
+              <h2 className="font-display text-xl font-bold tracking-tight mb-2">
                 External Chapter Source
               </h2>
               <p className="text-sm text-zinc-400 mb-6 leading-relaxed">
@@ -402,7 +402,7 @@ export default function ChapterReaderPage() {
                   href={externalReadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-accent inline-flex items-center gap-2 text-sm"
+                  className="btn-accent min-h-[44px] px-6 inline-flex items-center gap-2 text-sm"
                 >
                   Open External Source
                   <ExternalLink size={15} />
@@ -417,15 +417,15 @@ export default function ChapterReaderPage() {
         )}
       </main>
 
-      {/* Bottom Chapter Navigation */}
-      <footer className="border-t border-white/10 bg-[#131317]">
-        <div className="max-w-3xl mx-auto px-4 py-6 flex items-center justify-between gap-3">
+      {/* Compact Bottom Chapter Navigation Pill Bar */}
+      <footer className="border-t border-white/[0.08] bg-[#060608]/95 backdrop-blur-xl">
+        <div className="max-w-3xl mx-auto px-3 sm:px-5 py-4 sm:py-5 flex items-center justify-between gap-2.5">
           {prevChapter ? (
             <Link
               href={`/read/${slug}/${prevChapter.chapterNumber}`}
-              className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 inline-flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.08] inline-flex items-center gap-1.5 transition-colors"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={15} />
               Ch. {prevChapter.chapterNumber}
             </Link>
           ) : (
@@ -434,19 +434,19 @@ export default function ChapterReaderPage() {
 
           <Link
             href={`/manga/${slug}`}
-            className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/15 text-zinc-300 inline-flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-medium bg-white/[0.04] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-200 inline-flex items-center gap-1.5 transition-colors"
           >
-            <List size={15} />
-            All chapters
+            <List size={14} />
+            Chapters
           </Link>
 
           {nextChapter ? (
             <Link
               href={`/read/${slug}/${nextChapter.chapterNumber}`}
-              className="btn-accent text-xs sm:text-sm px-3.5 py-2.5 inline-flex items-center gap-1.5"
+              className="btn-accent text-xs sm:text-sm px-4 py-2 min-h-[40px] inline-flex items-center gap-1.5"
             >
               Ch. {nextChapter.chapterNumber}
-              <ChevronRight size={16} />
+              <ChevronRight size={15} />
             </Link>
           ) : (
             <div />

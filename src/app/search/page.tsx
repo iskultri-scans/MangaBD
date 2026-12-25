@@ -54,15 +54,18 @@ function SearchContent() {
 
   return (
     <PublicLayout genres={genreSlugs}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <header className="pb-6 mb-6 border-b border-[var(--border-color)]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)] mb-1.5">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-12">
+        <header
+          className="pb-6 mb-7 border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--accent)] mb-2">
             Index Lookup
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-display ink-display-crimson text-3xl sm:text-5xl font-bold tracking-[-0.03em]">
             Search Manga
           </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1.5">
+          <p className="text-sm text-[var(--text-secondary)] mt-2 max-w-xl">
             Search across titles, alternate editions, and creators.
           </p>
         </header>
@@ -90,9 +93,12 @@ function SearchContent() {
             />
           </>
         ) : (
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] py-16 px-6 text-center">
-            <div className="w-12 h-12 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-color)] flex items-center justify-center mx-auto mb-4 text-[var(--text-muted)]">
-              <Search size={20} strokeWidth={1.8} />
+          <div
+            className="border-y py-20 px-6 text-center"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <div className="w-12 h-12 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-center mx-auto mb-4 text-[var(--text-muted)]">
+              <Search size={19} strokeWidth={1.8} />
             </div>
             <p className="font-display text-lg font-semibold text-[var(--text-primary)] mb-1">
               Start typing to search

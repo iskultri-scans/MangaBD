@@ -40,32 +40,38 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--bg-primary)]">
-      <div className="absolute top-4 right-4">
+    <div className="min-h-screen flex items-center justify-center p-5 bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <div className="fixed top-4 right-4 z-10">
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-md">
-        <div className="text-center mb-7">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--accent-glow)] text-[var(--accent)] mb-3">
-            <ShieldCheck size={24} />
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#E11D48]/[0.09] text-[var(--accent)] border border-[var(--border-hairline)] mb-4">
+            <ShieldCheck size={22} />
           </div>
-          <div className="flex justify-center">
+          <div className="flex justify-center mb-2">
             <BrandLogo size="md" suffix="Admin" />
           </div>
-          <p className="text-xs text-[var(--text-muted)] mt-1.5">
+          <h1 className="font-display ink-display-crimson text-2xl sm:text-3xl font-bold tracking-[-0.03em] mb-1.5">
+            Admin Console
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--text-muted)]">
             Sign in with your authorized Google admin account
           </p>
         </div>
 
-        <div className="rounded-xl p-6 sm:p-8 border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+        <div
+          className="py-7 border-y space-y-5"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
           <button
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full py-3 rounded-lg text-sm font-medium flex items-center justify-center gap-2.5 border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[48px] py-3 px-5 rounded-full text-sm font-semibold flex items-center justify-center gap-2.5 border border-[var(--border-strong)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] transition-colors disabled:opacity-50 cursor-pointer tactile-press"
           >
-            <svg width="17" height="17" viewBox="0 0 24 24">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
@@ -74,8 +80,11 @@ export default function AdminLoginPage() {
             {loading ? 'Verifying admin...' : 'Continue with Google'}
           </button>
 
-          <div className="mt-5 text-center">
-            <Link href="/" className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+          <div className="text-center">
+            <Link
+              href="/"
+              className="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            >
               &larr; Back to MangaBD
             </Link>
           </div>

@@ -19,22 +19,22 @@ const statusConfig = {
   pending: {
     icon: Clock,
     label: 'Pending',
-    badgeClass: 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+    badgeClass: 'text-amber-800 dark:text-amber-300 bg-amber-500/[0.1] border-amber-600/25 dark:border-amber-500/25',
   },
   approved: {
     icon: CheckCircle,
     label: 'Approved',
-    badgeClass: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    badgeClass: 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/[0.1] border-emerald-600/25 dark:border-emerald-500/25',
   },
   completed: {
     icon: CheckCircle,
     label: 'Completed',
-    badgeClass: 'text-sky-700 dark:text-sky-400 bg-sky-500/10 border-sky-500/20',
+    badgeClass: 'text-sky-800 dark:text-sky-300 bg-sky-500/[0.1] border-sky-600/25 dark:border-sky-500/25',
   },
   rejected: {
     icon: XCircle,
     label: 'Rejected',
-    badgeClass: 'text-red-700 dark:text-red-400 bg-red-500/10 border-red-500/20',
+    badgeClass: 'text-red-800 dark:text-red-300 bg-red-500/[0.1] border-red-600/25 dark:border-red-500/25',
   },
 };
 
@@ -123,24 +123,25 @@ export default function RequestsPage() {
 
   const genreSlugs = genres.map((g) => ({ name: g.name, slug: g.slug }));
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-lg text-sm outline-none transition-colors border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)]';
+    'w-full min-h-[44px] px-4 py-2.5 rounded-xl text-sm outline-none transition-colors border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]';
 
   return (
     <PublicLayout genres={genreSlugs}>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
         {/* Header */}
         <motion.header
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="pb-6 mb-8 border-b border-[var(--border-color)]"
+          className="pb-6 mb-8 border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)] mb-1.5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--accent)] mb-2">
             Community Index
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-display ink-display-crimson text-3xl sm:text-5xl font-bold tracking-[-0.03em]">
             Manga Requests
           </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1.5">
+          <p className="text-sm text-[var(--text-secondary)] mt-2">
             Suggest a series to be added or updated on MangaBD and upvote community favorites.
           </p>
         </motion.header>
@@ -151,10 +152,11 @@ export default function RequestsPage() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="rounded-xl p-5 sm:p-6 mb-10 border border-[var(--border-color)] bg-[var(--bg-secondary)]"
+          className="pb-10 mb-10 border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
         >
-          <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-4 flex items-center gap-2">
-            <MessageSquare size={18} className="text-[var(--accent)]" />
+          <h2 className="font-display ink-display-crimson text-lg sm:text-xl font-bold tracking-[-0.02em] mb-4 flex items-center gap-2">
+            <MessageSquare size={18} className="text-[var(--accent)] shrink-0" />
             Submit New Request
           </h2>
 
@@ -214,7 +216,7 @@ export default function RequestsPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-accent inline-flex items-center gap-2 text-sm"
+              className="btn-accent min-h-[44px] px-6 inline-flex items-center gap-2 text-sm disabled:opacity-50"
             >
               <Send size={15} />
               {submitting ? 'Submitting...' : 'Submit Request'}
@@ -224,7 +226,7 @@ export default function RequestsPage() {
 
         {/* Sort Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <h2 className="font-display text-xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h2 className="font-display ink-display-crimson text-xl sm:text-2xl font-bold tracking-[-0.025em]">
             All Requests <span className="font-mono-num text-sm font-normal text-[var(--text-muted)]">({requests.length})</span>
           </h2>
           <div className="flex gap-2">
@@ -237,10 +239,10 @@ export default function RequestsPage() {
                 <button
                   key={tab.id}
                   onClick={() => setSortBy(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                     active
                       ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                      : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-[var(--text-primary)]'
+                      : 'bg-transparent text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {tab.label}
@@ -258,8 +260,11 @@ export default function RequestsPage() {
             ))}
           </div>
         ) : sortedRequests.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-center py-14 px-6">
-            <MessageSquare size={36} className="mx-auto text-[var(--text-muted)] mb-3" strokeWidth={1.6} />
+          <div
+            className="border-y text-center py-14 px-6"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <MessageSquare size={34} className="mx-auto text-[var(--text-muted)] mb-3" strokeWidth={1.6} />
             <h3 className="font-display text-lg font-bold text-[var(--text-primary)] mb-1">
               No Requests Yet
             </h3>
@@ -268,7 +273,10 @@ export default function RequestsPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div
+            className="border-t"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
             {sortedRequests.map((request, index) => {
               const status = statusConfig[request.status] || statusConfig.pending;
               const StatusIcon = status.icon;
@@ -278,15 +286,17 @@ export default function RequestsPage() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.03 }}
-                  className="rounded-xl p-4 sm:p-5 border border-[var(--border-color)] bg-[var(--bg-secondary)]"
+                  className="py-5 border-b last:border-b-0"
+                  style={{ borderColor: 'var(--border-hairline)' }}
                 >
                   <div className="flex items-start gap-4">
                     <button
+                      type="button"
                       onClick={() => handleUpvote(request)}
-                      className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--accent)] hover:bg-[var(--accent-glow)] transition-colors flex-shrink-0"
+                      className="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] px-3 py-2 rounded-full border border-[var(--border-hairline)] bg-transparent hover:border-[var(--accent)] hover:bg-[#E11D48]/[0.08] transition-colors shrink-0 cursor-pointer"
                     >
-                      <ThumbsUp size={15} className="text-[var(--accent)]" />
-                      <span className="font-mono-num text-xs font-bold text-[var(--text-primary)]">
+                      <ThumbsUp size={14} className="text-[var(--accent)]" />
+                      <span className="font-mono-num tabular-nums text-xs font-bold text-[var(--text-primary)]">
                         {request.upvotes}
                       </span>
                     </button>
@@ -297,7 +307,7 @@ export default function RequestsPage() {
                           {request.mangaTitle || request.mangaTitleBn}
                         </h3>
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap ${status.badgeClass}`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap ${status.badgeClass}`}
                         >
                           <StatusIcon size={10} />
                           {status.label}

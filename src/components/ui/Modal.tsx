@@ -42,19 +42,25 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ duration: 0.18 }}
-            className={`relative w-full ${sizeMap[size]} rounded-xl p-6 z-10 shadow-2xl`}
+            className={`relative w-full ${sizeMap[size]} rounded-2xl p-6 z-10`}
             style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-color)',
+              background: 'var(--glass-bg)',
+              backdropFilter: 'blur(24px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(140%)',
+              border: '1px solid var(--border-strong)',
+              boxShadow: 'var(--shadow-dock)',
             }}
           >
             {title && (
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">{title}</h3>
+              <div
+                className="flex items-center justify-between pb-3.5 mb-4 border-b"
+                style={{ borderColor: 'var(--border-hairline)' }}
+              >
+                <h3 className="font-display ink-display-crimson text-lg font-bold tracking-[-0.02em]">{title}</h3>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+                  className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                   aria-label="Close modal"
                 >
                   <X size={18} />

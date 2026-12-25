@@ -110,7 +110,7 @@ export default function EditMangaPage() {
         />
       </div>
 
-      <div className="pt-6 border-t border-[var(--border-color)]">
+      <div className="pt-8 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
         <ChapterManager mangaId={id} mangaTitle={manga.title || ''} mangaSlug={manga.slug} />
       </div>
     </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Facebook, MessageCircle, Copy, Check, Send, Share2, Link as LinkIcon } from 'lucide-react';
 import { SITE_CONFIG } from '@/lib/config';
 
@@ -16,7 +16,12 @@ export function ShareButtons({ title, slug, description }: ShareButtonsProps) {
   const [toastMsg, setToastMsg] = useState('');
   const [toastType, setToastType] = useState<'success' | 'error'>('success');
   const [showUrlField, setShowUrlField] = useState(false);
+  const [canNativeShare, setCanNativeShare] = useState(false);
   const pageUrl = `${SITE_CONFIG.url}/manga/${slug}`;
+
+  useEffect(() => {
+    setCanNativeShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
+  }, []);
 
   const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
     setToastMsg(msg);
@@ -88,26 +93,26 @@ export function ShareButtons({ title, slug, description }: ShareButtonsProps) {
   };
 
   const iconBtnStyle = {
-    background: 'var(--bg-secondary)',
-    border: '1px solid var(--border-color)',
+    background: 'transparent',
+    border: '1px solid var(--border-hairline)',
   };
 
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mr-1">
+        <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)] mr-1">
           Share
         </span>
 
-        {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+        {canNativeShare && (
           <button
             type="button"
             onClick={nativeShare}
-            className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
             style={iconBtnStyle}
             aria-label="Share via native menu"
           >
-            <Share2 size={16} />
+            <Share2 size={15} />
           </button>
         )}
 
@@ -115,64 +120,63 @@ export function ShareButtons({ title, slug, description }: ShareButtonsProps) {
           href={facebookShareUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+          className="w-9 h-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
           style={iconBtnStyle}
           aria-label="Share on Facebook"
         >
-          <Facebook size={16} />
+          <Facebook size={15} />
         </a>
 
         <a
           href={whatsappShareUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+          className="w-9 h-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
           style={iconBtnStyle}
           aria-label="Share on WhatsApp"
         >
-          <MessageCircle size={16} />
+          <MessageCircle size={15} />
         </a>
 
         <a
           href={telegramShareUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+          className="w-9 h-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
           style={iconBtnStyle}
           aria-label="Share on Telegram"
         >
-          <Send size={16} />
+          <Send size={15} />
         </a>
 
         <button
           type="button"
           onClick={copyLink}
-          className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+          className="w-9 h-9 flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
           style={iconBtnStyle}
           aria-label="Copy link"
         >
-          {copied ? <Check size={16} className="text-emerald-500" /> : <Copy size={16} />}
+          {copied ? <Check size={15} className="text-emerald-500" /> : <Copy size={15} />}
         </button>
 
         <a
           href={SITE_CONFIG.social.telegram}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-lg text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-glow)] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full text-xs font-semibold text-[var(--accent)] hover:bg-[#E11D48]/[0.08] transition-colors"
           style={{
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-color)',
+            background: 'transparent',
+            border: '1px solid var(--border-hairline)',
           }}
         >
-          <Send size={13} />
-          Telegram Channel
+          <Send size={12} />
+          Telegram
         </a>
       </div>
 
       {showUrlField && (
         <div
-          className="flex items-center gap-2 p-2 rounded-lg"
-          style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
         >
           <LinkIcon size={14} className="text-[var(--text-muted)] shrink-0" />
           <input

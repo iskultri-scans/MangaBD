@@ -48,20 +48,20 @@ export function MangaReaderModal({
       aria-modal="true"
       aria-label={`${mangaTitle} — ${chapter.title}`}
     >
-      {/* Sticky Reader Header */}
-      <header className="h-14 px-3 sm:px-6 flex items-center justify-between gap-3 border-b border-white/10 bg-[#131317]/95 backdrop-blur-md shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <BookOpen size={17} className="text-[var(--accent)] shrink-0" />
+      {/* Compact Frosted Hairline Sticky Reader Header */}
+      <header className="h-12 sm:h-[52px] px-2.5 sm:px-5 flex items-center justify-between gap-2 border-b border-white/[0.08] bg-[#060608]/88 backdrop-blur-xl shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <BookOpen size={15} className="text-[var(--accent)] shrink-0" />
           <div className="min-w-0">
-            <p className="text-xs text-zinc-400 truncate">{mangaTitle}</p>
-            <h2 className="text-sm font-semibold text-white truncate">
+            <p className="text-[10px] text-zinc-400 truncate leading-tight">{mangaTitle}</p>
+            <h2 className="text-xs font-semibold text-white truncate leading-tight">
               Ch. {chapter.chapterNumber}: {chapter.title || `Chapter ${chapter.chapterNumber}`}
             </h2>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className="hidden sm:inline font-mono-num text-xs text-zinc-400 mr-2">
+        <div className="flex items-center gap-1 shrink-0">
+          <span className="hidden sm:inline font-mono-num text-[11px] text-zinc-300 px-2 py-1 rounded-full bg-white/[0.05] border border-white/[0.06] mr-1">
             {pages.length} {pages.length === 1 ? 'page' : 'pages'}
           </span>
 
@@ -69,7 +69,7 @@ export function MangaReaderModal({
             <button
               type="button"
               onClick={() => onSelectChapter(prevChapter)}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 flex items-center gap-1 transition-colors cursor-pointer"
+              className="min-w-[34px] min-h-[34px] px-2 sm:px-2.5 rounded-full text-xs font-medium bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.08] flex items-center justify-center gap-1 transition-colors cursor-pointer"
             >
               <ChevronLeft size={14} />
               <span className="hidden sm:inline">Prev</span>
@@ -80,7 +80,7 @@ export function MangaReaderModal({
             <button
               type="button"
               onClick={() => onSelectChapter(nextChapter)}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 flex items-center gap-1 transition-colors cursor-pointer"
+              className="min-w-[34px] min-h-[34px] px-2.5 sm:px-3 rounded-full text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white flex items-center justify-center gap-1 transition-colors cursor-pointer"
             >
               <span className="hidden sm:inline">Next</span>
               <ChevronRight size={14} />
@@ -90,10 +90,10 @@ export function MangaReaderModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-[var(--accent)] transition-colors cursor-pointer ml-1"
+            className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full bg-white/[0.08] hover:bg-[var(--accent)] border border-white/[0.08] transition-colors cursor-pointer ml-0.5"
             aria-label="Close reader"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
       </header>
@@ -133,7 +133,7 @@ export function MangaReaderModal({
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
                     onDragStart={(e) => e.preventDefault()}
-                    className="protected-page-img absolute inset-0 z-10 pointer-events-auto bg-transparent touch-pan-y select-none"
+                    className="protected-page-img absolute inset-0 z-10 pointer-events-auto bg-transparent touch-auto select-none"
                   />
                 </figure>
               );
@@ -141,16 +141,16 @@ export function MangaReaderModal({
           )}
         </div>
 
-        {/* Bottom Chapter Navigation */}
-        <div className="max-w-3xl mx-auto px-4 py-8 flex items-center justify-between gap-3 border-t border-white/10">
+        {/* Compact Bottom Chapter Navigation */}
+        <div className="max-w-3xl mx-auto px-3 sm:px-5 py-5 flex items-center justify-between gap-2.5 border-t border-white/[0.08]">
           {prevChapter && onSelectChapter ? (
             <button
               type="button"
               onClick={() => onSelectChapter(prevChapter)}
-              className="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.08] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <ChevronLeft size={16} />
-              Previous Chapter
+              <ChevronLeft size={15} />
+              Previous
             </button>
           ) : (
             <div />
@@ -160,16 +160,16 @@ export function MangaReaderModal({
             <button
               type="button"
               onClick={() => onSelectChapter(nextChapter)}
-              className="btn-accent text-xs sm:text-sm px-4 py-2.5 flex items-center gap-1.5 cursor-pointer"
+              className="btn-accent text-xs sm:text-sm px-4 py-2 min-h-[40px] flex items-center gap-1.5 cursor-pointer"
             >
               Next Chapter
-              <ChevronRight size={16} />
+              <ChevronRight size={15} />
             </button>
           ) : (
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+              className="px-4 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.08] transition-colors cursor-pointer"
             >
               Back to Series
             </button>

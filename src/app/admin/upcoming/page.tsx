@@ -98,7 +98,7 @@ export default function AdminUpcomingPage() {
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-lg text-sm outline-none border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)] transition-colors';
+    'w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm outline-none border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] transition-colors';
 
   return (
     <div>
@@ -107,8 +107,9 @@ export default function AdminUpcomingPage() {
         subtitle="Schedule and manage upcoming chapter and series releases"
         actions={
           <button
+            type="button"
             onClick={() => { resetForm(); setShowForm(!showForm); }}
-            className="btn-accent inline-flex items-center gap-2 text-sm"
+            className="btn-accent inline-flex items-center justify-center gap-2 min-h-[42px] px-5 text-sm whitespace-nowrap"
           >
             {showForm ? <X size={15} /> : <Plus size={15} />}
             {showForm ? 'Cancel' : 'Add Release'}
@@ -122,11 +123,11 @@ export default function AdminUpcomingPage() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden mb-6"
+            className="overflow-hidden mb-8"
           >
             <form
               onSubmit={handleSubmit}
-              className="rounded-xl p-5 sm:p-6 space-y-4 border border-[var(--border-color)] bg-[var(--bg-secondary)]"
+              className="border-y border-[var(--border-hairline)] py-6 space-y-4"
             >
               <h3 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)]">
                 New Upcoming Release
@@ -208,18 +209,18 @@ export default function AdminUpcomingPage() {
                 />
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2.5 pt-2">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-accent text-xs py-2.5 px-5"
+                  className="btn-accent min-h-[44px] px-6 text-sm disabled:opacity-50"
                 >
                   {submitting ? 'Adding...' : 'Add Release'}
                 </button>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="px-4 py-2.5 rounded-lg text-xs border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                  className="btn-tactile-secondary min-h-[44px] px-5 text-sm"
                 >
                   Cancel
                 </button>
@@ -231,33 +232,35 @@ export default function AdminUpcomingPage() {
 
       {/* Releases List */}
       {loading ? (
-        <div className="space-y-2">
+        <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-16 rounded-lg" />
+            <div key={i} className="py-3.5">
+              <div className="skeleton h-12 rounded-xl" />
+            </div>
           ))}
         </div>
       ) : releases.length === 0 ? (
-        <div className="text-center py-12 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-          <Calendar size={36} className="mx-auto text-[var(--text-muted)] mb-3" />
+        <div className="text-center py-14 border-y border-[var(--border-hairline)]">
+          <Calendar size={32} className="mx-auto text-[var(--text-muted)] mb-3" />
           <p className="text-[var(--text-muted)] text-sm">No upcoming releases. Add one above!</p>
         </div>
       ) : (
-        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] divide-y divide-[var(--border-color)]">
+        <div className="border-y border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
           {releases.map((release) => {
             const isPast = release.releaseDate.toMillis() < Date.now();
             return (
               <div
                 key={release.id}
-                className={`flex items-center justify-between px-4 py-3.5 transition-colors group ${
-                  isPast ? 'bg-red-500/5' : 'hover:bg-[var(--bg-subtle)]'
+                className={`flex items-center justify-between gap-3 py-4 transition-colors ${
+                  isPast ? 'bg-red-500/[0.06] px-2 -mx-2' : 'hover:bg-[var(--bg-subtle)]/60'
                 }`}
               >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="flex items-center gap-3.5 flex-1 min-w-0">
                   <span
-                    className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${
+                    className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center border ${
                       isPast
-                        ? 'bg-red-500/10 text-red-500'
-                        : 'bg-[var(--accent-glow)] text-[var(--accent)]'
+                        ? 'border-red-600/30 dark:border-red-500/30 bg-red-500/[0.08] text-red-700 dark:text-red-400'
+                        : 'border-[var(--border-hairline)] text-[var(--accent)]'
                     }`}
                   >
                     <Clock size={15} />
@@ -266,21 +269,29 @@ export default function AdminUpcomingPage() {
                     <p className="text-sm font-medium text-[var(--text-primary)] truncate">
                       {release.title || release.titleBn}
                     </p>
-                    <p className="font-mono-num text-xs text-[var(--text-muted)]">
+                    <p className="font-mono-num tabular-nums text-xs text-[var(--text-muted)] mt-0.5">
                       {release.releaseDate.toDate().toLocaleString('en-US', {
                         dateStyle: 'medium',
                         timeStyle: 'short',
-                      })}
-                      {isPast && ' — Past due'}
+                        timeZone: 'UTC',
+                      })}{' '}
+                      UTC
+                      {isPast && (
+                        <span className="ml-2 font-sans font-semibold text-red-700 dark:text-red-400">
+                          Past due
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+                <div className="flex items-center gap-1 flex-shrink-0">
                   <button
+                    type="button"
                     onClick={() => setDeleteTarget(release)}
-                    className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 transition-colors"
+                    aria-label="Delete release"
+                    className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/[0.08] transition-colors"
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={15} />
                   </button>
                 </div>
               </div>

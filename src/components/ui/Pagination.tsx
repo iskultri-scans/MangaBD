@@ -38,7 +38,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, hasNext, has
         onClick={() => onPageChange(currentPage - 1)}
         disabled={!hasPrev}
         className={cn(
-          'flex items-center gap-1 px-3 min-h-[38px] rounded-lg text-xs font-medium transition-colors',
+          'flex items-center gap-1 px-3.5 min-h-[38px] rounded-full text-xs font-medium transition-colors cursor-pointer',
           hasPrev
             ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
             : 'text-[var(--text-muted)] opacity-50 cursor-not-allowed'
@@ -59,7 +59,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, hasNext, has
             key={page}
             onClick={() => onPageChange(page)}
             className={cn(
-              'w-9 h-9 rounded-lg font-mono-num text-xs font-semibold transition-colors',
+              'min-w-[38px] min-h-[38px] px-2 rounded-full font-mono-num tabular-nums text-xs font-semibold transition-colors cursor-pointer',
               page === currentPage
                 ? 'bg-[var(--accent)] text-white'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
@@ -75,7 +75,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, hasNext, has
         onClick={() => onPageChange(currentPage + 1)}
         disabled={!hasNext}
         className={cn(
-          'flex items-center gap-1 px-3 min-h-[38px] rounded-lg text-xs font-medium transition-colors',
+          'flex items-center gap-1 px-3.5 min-h-[38px] rounded-full text-xs font-medium transition-colors cursor-pointer',
           hasNext
             ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
             : 'text-[var(--text-muted)] opacity-50 cursor-not-allowed'

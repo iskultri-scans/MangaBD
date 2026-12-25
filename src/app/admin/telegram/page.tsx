@@ -141,7 +141,7 @@ export default function AdminTelegramPage() {
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-lg text-sm outline-none border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)] transition-colors';
+    'w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm outline-none border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] transition-colors';
 
   return (
     <div>
@@ -153,7 +153,7 @@ export default function AdminTelegramPage() {
             href={channelUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold border border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/15 transition-colors"
+            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-full text-xs font-semibold border border-sky-600/30 dark:border-sky-500/30 bg-sky-500/[0.08] text-sky-800 dark:text-sky-300 hover:bg-sky-500/15 transition-colors whitespace-nowrap"
           >
             <ExternalLink size={14} />
             Open Channel
@@ -163,32 +163,32 @@ export default function AdminTelegramPage() {
 
       {/* Server Connection Status Banner */}
       <div
-        className={`rounded-xl p-4 mb-6 flex items-start gap-3 border ${
+        className={`border-y py-3.5 px-1 mb-8 flex items-start gap-3 ${
           configured === true
-            ? 'bg-emerald-500/10 border-emerald-500/25'
+            ? 'border-emerald-600/30 dark:border-emerald-500/25'
             : configured === false
-              ? 'bg-amber-500/10 border-amber-500/25'
-              : 'bg-[var(--bg-secondary)] border-[var(--border-color)]'
+              ? 'border-amber-600/35 dark:border-amber-500/30'
+              : 'border-[var(--border-hairline)]'
         }`}
       >
         {configured === true ? (
-          <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+          <CheckCircle2 size={18} className="text-emerald-700 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
         ) : (
-          <AlertTriangle size={18} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <AlertTriangle size={18} className="text-amber-700 dark:text-amber-400 flex-shrink-0 mt-0.5" />
         )}
-        <div className="text-xs sm:text-sm">
+        <div className="text-xs sm:text-sm min-w-0">
           {configured === null ? (
             <p className="text-[var(--text-secondary)]">Checking Telegram Bot status...</p>
           ) : configured ? (
             <>
-              <p className="font-semibold text-emerald-700 dark:text-emerald-400">Telegram Bot Connected</p>
-              <p className="text-[var(--text-secondary)] mt-0.5">
+              <p className="font-semibold text-emerald-800 dark:text-emerald-300">Telegram Bot Connected</p>
+              <p className="text-[var(--text-secondary)] mt-0.5 leading-relaxed">
                 Server credentials are configured. You can broadcast live updates below or automatically when publishing manga and chapters.
               </p>
             </>
           ) : (
             <>
-              <p className="font-semibold text-amber-700 dark:text-amber-400">Server Configuration Required</p>
+              <p className="font-semibold text-amber-800 dark:text-amber-300">Server Configuration Required</p>
               <p className="text-[var(--text-secondary)] mt-0.5 leading-relaxed">
                 Add <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--accent)] font-mono-num">TELEGRAM_BOT_TOKEN</code> and{' '}
                 <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--accent)] font-mono-num">TELEGRAM_CHAT_ID</code> (for example <code className="px-1 py-0.5 rounded bg-[var(--bg-subtle)] font-mono-num">@yourchannel</code>) to your server environment variables to activate live broadcasting.
@@ -198,17 +198,17 @@ export default function AdminTelegramPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-5 gap-8">
         {/* Composer */}
         <form
           onSubmit={handleSend}
-          className="xl:col-span-3 rounded-xl p-5 sm:p-6 space-y-4 border border-[var(--border-color)] bg-[var(--bg-secondary)]"
+          className="xl:col-span-3 space-y-5 xl:pr-8 xl:border-r border-[var(--border-hairline)]"
         >
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)] block mb-2.5">
               Quick Fill Source
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="flex flex-wrap gap-2">
               {[
                 { id: 'manga' as const, label: 'Manga', icon: BookOpen },
                 { id: 'announcement' as const, label: 'Blog / News', icon: Megaphone },
@@ -221,10 +221,10 @@ export default function AdminTelegramPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setSourceMode(tab.id)}
-                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold border transition-colors ${
+                    className={`inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap ${
                       active
                         ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                        : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-[var(--text-primary)]'
+                        : 'bg-transparent text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Icon size={14} />
@@ -353,7 +353,7 @@ export default function AdminTelegramPage() {
           <button
             type="submit"
             disabled={sending || !configured || !title.trim() || !message.trim()}
-            className="btn-accent w-full py-3 text-sm flex items-center justify-center gap-2"
+            className="btn-accent w-full min-h-[48px] text-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {sending ? (
               <>
@@ -370,15 +370,15 @@ export default function AdminTelegramPage() {
         </form>
 
         {/* Live Telegram Message Preview */}
-        <div className="xl:col-span-2">
-          <div className="rounded-xl p-5 sticky top-6 border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-            <h3 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-3 flex items-center gap-2">
-              <Send size={16} className="text-sky-500" />
+        <div className="xl:col-span-2 pt-6 xl:pt-0 border-t xl:border-t-0 border-[var(--border-hairline)]">
+          <div className="xl:sticky xl:top-20">
+            <h3 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-3.5 flex items-center gap-2">
+              <Send size={16} className="text-sky-600 dark:text-sky-400" />
               Live Telegram Preview
             </h3>
 
             <div
-              className="rounded-xl overflow-hidden border border-white/10"
+              className="rounded-2xl overflow-hidden border border-[var(--border-hairline)]"
               style={{ background: '#17212b' }}
             >
               {coverImage ? (

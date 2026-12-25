@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
-import { Star, BookOpen } from 'lucide-react';
+import { Star, BookOpen, Play, ExternalLink, ArrowLeft } from 'lucide-react';
 import { GenreTags } from './GenreTags';
 import { ShareButtons } from './ShareButtons';
 import { ChapterList } from './ChapterList';
@@ -11,10 +12,15 @@ import { AdultBadge } from './AdultBadge';
 import { useBookmarks } from '@/context/BookmarkContext';
 import { formatRelativeTime, formatDate } from '@/lib/utils';
 import { FALLBACK_COVER_ASSET } from '@/lib/assets';
-import type { Manga } from '@/lib/firestore';
+import type { Manga, Chapter } from '@/lib/firestore';
 
 interface MangaDetailProps {
   manga: Manga;
+}
+
+function getSafeExternalUrl(url?: string): string | null {
+  if (!url) return null;
+  return /^https?:\/\//i.test(url) ? url : null;
 }
 
 export function MangaDetail({ manga }: MangaDetailProps) {
@@ -26,33 +32,86 @@ export function MangaDetail({ manga }: MangaDetailProps) {
     setMounted(true);
   }, []);
 
+  const { firstChapter, latestChapter } = useMemo<{
+    firstChapter: Chapter | null;
+    latestChapter: Chapter | null;
+  }>(() => {
+    if (!manga.chapters || manga.chapters.length === 0) {
+      return { firstChapter: null, latestChapter: null };
+    }
+    const sorted = [...manga.chapters].sort((a, b) => a.chapterNumber - b.chapterNumber);
+    return {
+      firstChapter: sorted[0],
+      latestChapter: sorted[sorted.length - 1],
+    };
+  }, [manga.chapters]);
+
+  const primaryChapter = firstChapter;
+  const primaryHasPages = Boolean(primaryChapter && primaryChapter.pages && primaryChapter.pages.length > 0);
+  const primaryExternalUrl = getSafeExternalUrl(primaryChapter?.readLink);
+  const latestHasPages = Boolean(
+    latestChapter &&
+      latestChapter.id !== primaryChapter?.id &&
+      latestChapter.pages &&
+      latestChapter.pages.length > 0
+  );
+
+  const backdropSrc = manga.bannerImage || manga.coverImage || FALLBACK_COVER_ASSET.src;
+  const coverSrc = manga.coverImage || FALLBACK_COVER_ASSET.src;
+
   return (
-    <div>
-      {/* Atmospheric Backdrop */}
-      <div className="relative w-full h-[220px] sm:h-[280px] md:h-[340px] overflow-hidden bg-[#111113]">
+    <div className="w-full overflow-x-clip">
+      {/* Full-Bleed Blurred Atmospheric Backdrop */}
+      <div className="relative w-full h-[240px] sm:h-[300px] lg:h-[350px] overflow-hidden bg-[#060608]">
         <Image
-          src={manga.bannerImage || manga.coverImage || FALLBACK_COVER_ASSET.src}
+          src={backdropSrc}
           alt={manga.title}
           fill
-          className="object-cover opacity-55"
+          className="object-cover object-top scale-110 blur-[2px] opacity-50"
           unoptimized={true}
           priority
           referrerPolicy="no-referrer"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)]/50 to-transparent" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 75% 25%, rgba(225,29,72,0.16) 0%, transparent 52%), linear-gradient(90deg, rgba(6,6,8,0.86) 0%, rgba(6,6,8,0.45) 55%, rgba(6,6,8,0.72) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(6,6,8,0.55) 0%, rgba(6,6,8,0.15) 45%, var(--bg-primary) 100%)',
+          }}
+        />
+
+        {/* Back Link */}
+        <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 sm:pt-7">
+          <Link
+            href="/browse"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-white/80 hover:text-white bg-black/35 backdrop-blur-md border border-white/15 transition-colors"
+          >
+            <ArrowLeft size={13} />
+            Back to Catalog
+          </Link>
+        </div>
       </div>
 
-      {/* Main Editorial Content */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-28 sm:-mt-32 relative z-10">
-        <div className="flex flex-col items-center md:items-start md:flex-row gap-6 lg:gap-8">
-          {/* Cover Frame */}
-          <div className="shrink-0">
+      {/* Main Spatial Editorial Stage */}
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 -mt-32 sm:-mt-40 lg:-mt-44 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-10 lg:gap-12 items-start">
+          {/* Floating Angled 3D Collector Cover Plate */}
+          <div className="md:col-span-4 lg:col-span-4 flex justify-center md:justify-start hero-3d-perspective">
             <div
-              className="relative w-40 sm:w-48 md:w-56 rounded-lg overflow-hidden shadow-xl border"
-              style={{ aspectRatio: '3/4', borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}
+              className="hero-3d-plate tactile-sheen relative w-[190px] sm:w-[225px] md:w-full max-w-[285px] rounded-xl overflow-hidden bg-[var(--bg-secondary)]"
+              style={{ aspectRatio: '2/3' }}
             >
               <Image
-                src={manga.coverImage || FALLBACK_COVER_ASSET.src}
+                src={coverSrc}
                 alt={manga.title}
                 fill
                 className="object-cover"
@@ -60,125 +119,175 @@ export function MangaDetail({ manga }: MangaDetailProps) {
                 priority
                 referrerPolicy="no-referrer"
               />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  boxShadow:
+                    'inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -18px 36px rgba(0,0,0,0.24)',
+                }}
+              />
             </div>
           </div>
 
-          {/* Series Header & Metadata */}
-          <div className="flex-1 pt-1 md:pt-10 text-center md:text-left min-w-0 w-full">
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">
+          {/* Series Editorial Header & Actions */}
+          <div className="md:col-span-8 lg:col-span-8 min-w-0 text-center md:text-left md:pt-12 lg:pt-16">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)] mb-3">
               <span className="text-[var(--accent)] font-semibold">{manga.language.toUpperCase()} Edition</span>
               <span aria-hidden="true">·</span>
               <span className="capitalize">{manga.status}</span>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1 font-mono-num text-[var(--text-primary)]">
-                <Star size={12} className="text-amber-500 fill-amber-500" />
+              <span className="inline-flex items-center gap-1 font-mono-num text-[var(--text-primary)] font-semibold">
+                <Star size={11} className="text-amber-400 fill-amber-400" />
                 {manga.rating}
               </span>
               {manga.updatedAt && (
                 <>
-                  <span aria-hidden="true">·</span>
-                  <span>Updated {mounted ? formatRelativeTime(manga.updatedAt) : formatDate(manga.updatedAt)}</span>
+                  <span aria-hidden="true" className="hidden sm:inline">·</span>
+                  <span className="hidden sm:inline font-mono-num">
+                    {mounted ? formatRelativeTime(manga.updatedAt) : formatDate(manga.updatedAt)}
+                  </span>
                 </>
               )}
             </div>
 
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-2">
-              <h1 className="font-display font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight text-[var(--text-primary)] text-balance">
+              <h1 className="font-display ink-display-crimson font-bold text-[1.95rem] sm:text-4xl lg:text-[3.1rem] leading-[1.06] tracking-[-0.03em] text-balance break-words">
                 {manga.title}
               </h1>
               {manga.isAdult && <AdultBadge size="md" variant="banner" />}
             </div>
 
             {manga.titleBn && (
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] mb-4">
+              <p className="text-base sm:text-lg text-[var(--text-secondary)] font-medium mb-6">
                 {manga.titleBn}
               </p>
             )}
 
-            {/* Key-Value Metadata Grid */}
+            {/* Primary High-Contrast Pill Actions */}
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 mb-6">
+              {primaryChapter && primaryHasPages ? (
+                <Link
+                  href={`/read/${encodeURIComponent(manga.slug)}/${primaryChapter.chapterNumber}`}
+                  className="btn-accent tactile-sheen inline-flex items-center gap-2 px-6 py-3 min-h-[46px] text-sm font-semibold"
+                >
+                  <Play size={14} className="fill-white" />
+                  Read Now · Ch. {primaryChapter.chapterNumber}
+                </Link>
+              ) : primaryChapter && primaryExternalUrl ? (
+                <a
+                  href={primaryExternalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-accent tactile-sheen inline-flex items-center gap-2 px-6 py-3 min-h-[46px] text-sm font-semibold"
+                >
+                  <ExternalLink size={14} />
+                  Read Ch. {primaryChapter.chapterNumber}
+                </a>
+              ) : null}
+
+              {latestChapter && latestHasPages && (
+                <Link
+                  href={`/read/${encodeURIComponent(manga.slug)}/${latestChapter.chapterNumber}`}
+                  className="btn-tactile-secondary inline-flex items-center gap-1.5 px-5 py-3 min-h-[46px] text-sm"
+                >
+                  Latest · Ch. {latestChapter.chapterNumber}
+                </Link>
+              )}
+
+              <BookmarkButton
+                manga={manga}
+                isBookmarked={bookmarked}
+                onToggle={toggleBookmark}
+                variant="button"
+                size={17}
+                showLabel={true}
+              />
+            </div>
+
+            {/* Razor-Thin Hairline Metadata Strip */}
             <dl
-              className="grid grid-cols-2 sm:grid-cols-3 gap-3 py-3.5 px-4 rounded-lg mb-4 text-left"
-              style={{
-                background: 'var(--bg-secondary)',
-                border: '1px solid var(--border-color)',
-              }}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 py-4 sm:py-5 border-y text-left mb-5"
+              style={{ borderColor: 'var(--border-hairline)' }}
             >
-              <div>
-                <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Author</dt>
-                <dd className="text-sm font-medium text-[var(--text-primary)] truncate mt-0.5">
+              <div className="min-w-0">
+                <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  Author
+                </dt>
+                <dd className="text-sm font-medium text-[var(--text-primary)] truncate mt-1">
                   {manga.author || 'Unknown'}
                 </dd>
               </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Artist</dt>
-                <dd className="text-sm font-medium text-[var(--text-primary)] truncate mt-0.5">
+              <div className="min-w-0">
+                <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  Artist
+                </dt>
+                <dd className="text-sm font-medium text-[var(--text-primary)] truncate mt-1">
                   {manga.artist || manga.author || 'Unknown'}
                 </dd>
               </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Chapters</dt>
-                <dd className="text-sm font-mono-num font-semibold text-[var(--text-primary)] mt-0.5">
+              <div className="min-w-0">
+                <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  Chapters
+                </dt>
+                <dd className="font-mono-num text-sm font-semibold text-[var(--text-primary)] mt-1">
                   {manga.totalChapters}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  Status
+                </dt>
+                <dd className="text-sm font-medium capitalize text-[var(--text-primary)] mt-1">
+                  {manga.status}
                 </dd>
               </div>
             </dl>
 
-            <div className="flex justify-center md:justify-start">
+            <div className="flex justify-center md:justify-start mb-5">
               <GenreTags genres={manga.genres} />
+            </div>
+
+            <div className="flex justify-center md:justify-start">
+              <ShareButtons
+                title={manga.title}
+                slug={manga.slug}
+                description={manga.description}
+                coverImage={manga.coverImage}
+              />
             </div>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <BookmarkButton
-            manga={manga}
-            isBookmarked={bookmarked}
-            onToggle={toggleBookmark}
-            variant="button"
-            size={18}
-            showLabel={true}
-          />
-          <ShareButtons
-            title={manga.title}
-            slug={manga.slug}
-            description={manga.description}
-            coverImage={manga.coverImage}
-          />
-        </div>
-
-        {/* Synopsis */}
-        <div className="mt-8">
-          <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-2.5">
+        {/* Unboxed Editorial Synopsis */}
+        <section
+          className="mt-12 sm:mt-14 pt-8 border-t"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--accent)] mb-2">
+            Overview
+          </p>
+          <h2 className="font-display ink-display-crimson text-2xl sm:text-3xl font-bold tracking-[-0.025em] mb-4">
             Synopsis
           </h2>
-          <div
-            className="rounded-lg p-5 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed whitespace-pre-line"
-            style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-color)',
-            }}
-          >
+          <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-[1.8] whitespace-pre-line max-w-4xl">
             {manga.description || 'No synopsis available for this series yet.'}
-          </div>
-        </div>
+          </p>
+        </section>
 
-        {/* Chapter List */}
+        {/* Box-Free Hairline Timeline Chapter List */}
         {manga.chapters && manga.chapters.length > 0 ? (
           <ChapterList chapters={manga.chapters} mangaTitle={manga.title} mangaSlug={manga.slug} />
         ) : (
-          <div
-            className="mt-8 rounded-lg p-8 text-center"
-            style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-color)',
-            }}
+          <section
+            className="mt-12 pt-10 pb-6 border-t text-center"
+            style={{ borderColor: 'var(--border-hairline)' }}
           >
-            <BookOpen size={28} className="mx-auto mb-2.5 text-[var(--text-muted)]" />
-            <p className="text-sm text-[var(--text-secondary)]">
+            <BookOpen size={28} className="mx-auto mb-3 text-[var(--text-muted)]" />
+            <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto">
               No chapters have been added yet. Check back or subscribe to Telegram alerts for release updates.
             </p>
-          </div>
+          </section>
         )}
       </div>
     </div>

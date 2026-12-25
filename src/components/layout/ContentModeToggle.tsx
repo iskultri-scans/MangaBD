@@ -60,12 +60,11 @@ export function ContentModeToggle({ isOpen, onToggle, onClose }: ContentModeTogg
       <button
         type="button"
         onClick={toggleMenu}
-        className="flex items-center gap-1.5 px-2.5 min-h-[40px] rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-        style={{
-          background: isFamily ? 'var(--bg-secondary)' : 'var(--accent-glow)',
-          border: `1px solid ${isFamily ? 'var(--border-color)' : 'var(--accent)'}`,
-          color: isFamily ? 'var(--text-secondary)' : 'var(--accent)',
-        }}
+        className={`flex items-center gap-1.5 px-3 min-h-[38px] rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+          isFamily
+            ? 'border-[var(--border-hairline)] bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+            : 'border-[#E11D48]/40 bg-[#E11D48]/[0.1] text-[var(--accent)]'
+        }`}
         aria-label={`Content mode: ${isFamily ? 'Family Mode' : 'Adult Mode 18+'}`}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -89,18 +88,21 @@ export function ContentModeToggle({ isOpen, onToggle, onClose }: ContentModeTogg
 
           <div
             role="menu"
-            className="fixed left-3 right-3 top-[62px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 rounded-xl overflow-hidden shadow-2xl z-[80]"
+            className="fixed left-3 right-3 top-[62px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 rounded-2xl overflow-hidden z-[80]"
             style={{
-              background: 'var(--bg-secondary)',
+              background: 'var(--glass-bg)',
+              backdropFilter: 'blur(24px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(140%)',
               border: '1px solid var(--border-strong)',
+              boxShadow: 'var(--shadow-dock)',
             }}
           >
             <div className="p-2">
-              <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] px-2.5 py-1.5 font-semibold">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)] px-3 py-1.5 font-semibold">
                 Reading Filter
               </p>
 
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {options.map((opt) => {
                   const active = mode === opt.value;
                   return (
@@ -113,23 +115,22 @@ export function ContentModeToggle({ isOpen, onToggle, onClose }: ContentModeTogg
                         setMode(opt.value);
                         closeMenu();
                       }}
-                      className="w-full flex items-center gap-2.5 px-2.5 py-2.5 min-h-[44px] rounded-lg text-left transition-colors hover:bg-[var(--bg-subtle)] cursor-pointer"
-                      style={{
-                        background: active ? 'var(--accent-glow)' : 'transparent',
-                      }}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)] cursor-pointer ${
+                        active ? 'bg-[#E11D48]/[0.09]' : ''
+                      }`}
                     >
                       <span className="shrink-0">{opt.icon}</span>
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className="text-xs font-semibold truncate"
+                      <span className="block flex-1 min-w-0">
+                        <span
+                          className="block text-xs font-semibold truncate"
                           style={{ color: active ? 'var(--accent)' : 'var(--text-primary)' }}
                         >
                           {opt.label}
-                        </p>
-                        <p className="text-[11px] text-[var(--text-muted)] truncate">
+                        </span>
+                        <span className="block text-[11px] text-[var(--text-muted)] truncate">
                           {opt.subtitle}
-                        </p>
-                      </div>
+                        </span>
+                      </span>
                       {active && <Check size={14} className="text-[var(--accent)] shrink-0" />}
                     </button>
                   );

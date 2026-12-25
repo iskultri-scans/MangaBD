@@ -34,8 +34,11 @@ export function Navbar({
   const [scrolled, setScrolled] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const isHomePage = pathname === '/';
+  const isTransparentHero = isHomePage && !scrolled && activePopover === 'none';
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -83,60 +86,77 @@ export function Navbar({
   };
 
   const navLinkClass = (active: boolean) =>
-    `relative inline-flex items-center text-sm font-medium whitespace-nowrap shrink-0 h-16 transition-colors cursor-pointer ${
+    `relative inline-flex items-center text-[13px] tracking-[0.01em] whitespace-nowrap shrink-0 h-14 transition-colors cursor-pointer ${
+      isTransparentHero
+        ? active
+          ? 'text-white font-semibold'
+          : 'text-white/75 hover:text-white font-medium'
+        : active
+          ? 'text-[var(--text-primary)] font-semibold'
+          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
+    }`;
+
+  const iconBtnClass = (active: boolean) =>
+    `min-w-[36px] min-h-[36px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-full transition-colors cursor-pointer ${
       active
-        ? 'text-[var(--text-primary)] font-semibold'
-        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        ? 'text-[var(--accent)] bg-[#E11D48]/[0.1]'
+        : isTransparentHero
+          ? 'text-white/80 hover:text-white hover:bg-white/10'
+          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
     }`;
 
   return (
     <header
-      className="sticky top-0 z-50 border-b"
-      style={{ borderColor: 'var(--border-color)' }}
+      className={`${isHomePage ? 'fixed inset-x-0 top-0' : 'sticky top-0'} z-50 transition-colors duration-300`}
     >
-      {/* Glass surface background on separate layer so fixed popovers are never clipped */}
+      {/* Background layer kept separate so fixed popovers are never clipped */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 transition-colors duration-200"
-        style={{
-          background: scrolled ? 'var(--glass-bg)' : 'var(--bg-primary)',
-          backdropFilter: scrolled ? 'blur(12px)' : undefined,
-          WebkitBackdropFilter: scrolled ? 'blur(12px)' : undefined,
-        }}
+        className="pointer-events-none absolute inset-0 -z-10 transition-all duration-300"
+        style={
+          isTransparentHero
+            ? {
+                background: 'linear-gradient(180deg, rgba(6,6,8,0.72) 0%, rgba(6,6,8,0.0) 100%)',
+              }
+            : {
+                background: 'var(--header-scrolled-bg)',
+                backdropFilter: 'blur(18px) saturate(140%)',
+                WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+                borderBottom: '1px solid var(--border-hairline)',
+              }
+        }
       />
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-2 sm:gap-6">
-        {/* Zone 1: Brand Wordmark */}
+      <div className="max-w-[1400px] mx-auto px-3 sm:px-8 lg:px-12 h-14 lg:h-16 flex items-center justify-between gap-2 sm:gap-4">
+        {/* Brand Wordmark */}
         <Link
           href="/"
-          className="whitespace-nowrap shrink-0 flex items-center gap-2"
+          className={`whitespace-nowrap shrink-0 flex items-center tactile-press rounded-lg ${
+            isTransparentHero ? '[&_span]:text-white' : ''
+          }`}
         >
           <BrandLogo size="md" />
-          <span
-            className="hidden xl:inline-block text-[10px] font-mono-num uppercase tracking-widest px-1.5 py-0.5 rounded"
-            style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-color)',
-              color: 'var(--text-muted)',
-            }}
-          >
-            Index
-          </span>
         </Link>
 
-        {/* Zone 2: Desktop Primary Menu Bar */}
-        <nav className="hidden lg:flex items-center gap-6" aria-label="Primary navigation">
+        {/* Minimal Single-Line Typographic Nav */}
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
           <Link href="/" className={navLinkClass(isNavActive('/'))}>
             Home
             {isNavActive('/') && (
-              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)]" />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[var(--accent)]"
+              />
             )}
           </Link>
 
           <Link href="/browse" className={navLinkClass(isNavActive('/browse'))}>
             Browse
             {isNavActive('/browse') && (
-              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)]" />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[var(--accent)]"
+              />
             )}
           </Link>
 
@@ -147,21 +167,20 @@ export function Navbar({
               onClick={() => togglePopover('genres')}
               aria-expanded={activePopover === 'genres'}
               aria-haspopup="menu"
-              className={`inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap shrink-0 h-16 transition-colors cursor-pointer ${
-                pathname?.startsWith('/genre') || activePopover === 'genres'
-                  ? 'text-[var(--text-primary)] font-semibold'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
+              className={`${navLinkClass(Boolean(pathname?.startsWith('/genre')) || activePopover === 'genres')} gap-1`}
             >
               Genres
               <ChevronDown
-                size={14}
+                size={13}
                 className={`transition-transform duration-150 ${
-                  activePopover === 'genres' ? 'rotate-180' : ''
+                  activePopover === 'genres' ? 'rotate-180 text-[var(--accent)]' : 'opacity-70'
                 }`}
               />
               {pathname?.startsWith('/genre') && (
-                <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)]" />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[var(--accent)]"
+                />
               )}
             </button>
 
@@ -175,17 +194,20 @@ export function Navbar({
 
                 <div
                   role="menu"
-                  className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 w-[360px] rounded-xl p-3.5 shadow-2xl z-[80]"
+                  className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-[360px] rounded-2xl p-4 z-[80]"
                   style={{
-                    background: 'var(--bg-secondary)',
+                    background: 'var(--glass-bg)',
+                    backdropFilter: 'blur(22px)',
+                    WebkitBackdropFilter: 'blur(22px)',
                     border: '1px solid var(--border-strong)',
+                    boxShadow: 'var(--shadow-dock)',
                   }}
                 >
                   <div
                     className="flex items-center justify-between px-2 pb-2.5 mb-2.5 border-b"
-                    style={{ borderColor: 'var(--border-color)' }}
+                    style={{ borderColor: 'var(--border-hairline)' }}
                   >
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
                       Browse Genres
                     </span>
                     <Link
@@ -209,7 +231,7 @@ export function Navbar({
                           key={genre.slug}
                           href={`/genre/${genre.slug}`}
                           onClick={() => setActivePopover('none')}
-                          className="px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors truncate"
+                          className="px-3.5 py-2 rounded-full text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors truncate"
                         >
                           {genre.name}
                         </Link>
@@ -224,45 +246,54 @@ export function Navbar({
           <Link href="/bookmarks" className={navLinkClass(isNavActive('/bookmarks'))}>
             Bookmarks
             {bookmarkCount > 0 && (
-              <span className="ml-1.5 font-mono-num text-xs font-semibold text-[var(--accent)]">
-                ({bookmarkCount})
+              <span className="ml-1 font-mono-num text-[11px] text-[var(--accent)]">
+                {bookmarkCount}
               </span>
             )}
             {isNavActive('/bookmarks') && (
-              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)]" />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[var(--accent)]"
+              />
             )}
           </Link>
 
           <Link href="/blog" className={navLinkClass(isNavActive('/blog'))}>
             Journal
             {isNavActive('/blog') && (
-              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)]" />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[var(--accent)]"
+              />
             )}
           </Link>
 
           <Link href="/requests" className={navLinkClass(isNavActive('/requests'))}>
             Requests
             {isNavActive('/requests') && (
-              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)]" />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[var(--accent)]"
+              />
             )}
           </Link>
         </nav>
 
-        {/* Zone 3: Coordinated Right Utility Cluster */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        {/* Minimal Right Utility Cluster */}
+        <div
+          className={`flex items-center gap-0.5 sm:gap-1 shrink-0 ${
+            isTransparentHero ? '[&_button]:text-white/80 [&_button:hover]:text-white [&_button:hover]:bg-white/10' : ''
+          }`}
+        >
           <button
             type="button"
             onClick={() => togglePopover('search')}
-            className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
-              activePopover === 'search'
-                ? 'text-[var(--accent)] bg-[var(--accent-glow)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-            }`}
+            className={iconBtnClass(activePopover === 'search')}
             aria-label={activePopover === 'search' ? 'Close search bar' : 'Search manga'}
             aria-expanded={activePopover === 'search'}
             title="Search archive"
           >
-            {activePopover === 'search' ? <X size={18} /> : <Search size={18} />}
+            {activePopover === 'search' ? <X size={17} /> : <Search size={17} />}
           </button>
 
           <ContentModeToggle
@@ -281,7 +312,7 @@ export function Navbar({
             <ThemeToggle />
           </div>
 
-          <div className="hidden md:flex pl-1">
+          <div className="hidden md:flex pl-1.5">
             <UserMenu
               isOpen={activePopover === 'account'}
               onToggle={() => togglePopover('account')}
@@ -296,38 +327,38 @@ export function Navbar({
               if (mobileOpen) onCloseMobileMenu?.();
               else onOpenMobileMenu?.();
             }}
-            className={`lg:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
-              mobileOpen
-                ? 'text-[var(--accent)] bg-[var(--accent-glow)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-            }`}
+            className={`lg:hidden ${iconBtnClass(mobileOpen)}`}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
         </div>
       </div>
 
-      {/* Expandable Search Panel */}
+      {/* Minimal Command Search Panel */}
       {activePopover === 'search' && (
         <>
           <div
-            className="fixed inset-0 top-14 lg:top-16 z-[60] bg-black/30"
+            className="fixed inset-0 top-14 lg:top-16 z-[60] bg-black/50 backdrop-blur-[2px]"
             onClick={() => setActivePopover('none')}
             aria-hidden="true"
           />
           <div
             className="relative z-[70] border-t"
-            style={{ borderColor: 'var(--border-color)', background: 'var(--bg-primary)' }}
+            style={{
+              background: 'var(--bg-primary)',
+              borderColor: 'var(--border-hairline)',
+              boxShadow: 'var(--shadow-dock)',
+            }}
           >
-            <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-2.5">
-              <form onSubmit={handleSearch} className="flex items-center gap-2">
+            <div className="max-w-[1400px] mx-auto px-3 sm:px-8 lg:px-12 py-4 space-y-3">
+              <form onSubmit={handleSearch} className="flex items-center gap-2 sm:gap-3">
                 <div
-                  className="flex-1 flex items-center gap-2 px-3 rounded-lg min-h-[42px]"
+                  className="flex-1 min-w-0 flex items-center gap-2 px-3 sm:px-4 rounded-full min-h-[44px]"
                   style={{
-                    background: 'var(--bg-secondary)',
-                    border: '1px solid var(--border-strong)',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-hairline)',
                   }}
                 >
                   <Search size={16} className="text-[var(--text-muted)] shrink-0" />
@@ -337,13 +368,13 @@ export function Navbar({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search manga by title, author, or slug..."
-                    className="w-full py-2 bg-transparent text-sm outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    className="w-full min-w-0 py-2 bg-transparent text-sm outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                      className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
                       aria-label="Clear search query"
                     >
                       <X size={14} />
@@ -352,7 +383,7 @@ export function Navbar({
                 </div>
                 <button
                   type="submit"
-                  className="btn-accent text-xs sm:text-sm px-4 py-2 min-h-[42px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  className="btn-accent text-xs sm:text-sm px-3.5 sm:px-5 py-2 min-h-[44px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                 >
                   <span>Search</span>
                   <ArrowRight size={14} />
@@ -360,8 +391,8 @@ export function Navbar({
               </form>
 
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] shrink-0">
-                  <Compass size={12} /> Quick:
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)] shrink-0 mr-1">
+                  <Compass size={12} /> Quick
                 </span>
                 {['Solo Leveling', 'One Piece', 'Jujutsu Kaisen', 'Action', 'Fantasy'].map((term) => (
                   <button
@@ -371,11 +402,7 @@ export function Navbar({
                       router.push(`/search?q=${encodeURIComponent(term)}`);
                       setActivePopover('none');
                     }}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] whitespace-nowrap cursor-pointer transition-colors"
-                    style={{
-                      background: 'var(--bg-secondary)',
-                      border: '1px solid var(--border-color)',
-                    }}
+                    className="genre-chip py-1 px-3.5 text-xs cursor-pointer"
                   >
                     {term}
                   </button>

@@ -12,17 +12,17 @@ const typeConfig = {
   announcement: {
     icon: Megaphone,
     label: 'Announcement',
-    badgeClass: 'text-[var(--accent)] bg-[var(--accent-glow)] border-[var(--border-color)]',
+    badgeClass: 'text-[var(--accent)] bg-[#E11D48]/[0.08] border-[#E11D48]/25',
   },
   upcoming: {
     icon: Calendar,
     label: 'Upcoming',
-    badgeClass: 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+    badgeClass: 'text-amber-800 dark:text-amber-300 bg-amber-500/[0.1] border-amber-600/25 dark:border-amber-500/25',
   },
   update: {
     icon: Zap,
     label: 'Release',
-    badgeClass: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    badgeClass: 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/[0.1] border-emerald-600/25 dark:border-emerald-500/25',
   },
 };
 
@@ -75,7 +75,7 @@ export default function BlogPostPage() {
     return (
       <PublicLayout genres={genreSlugs}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)] mb-3">
+          <h1 className="font-display ink-display-crimson text-3xl sm:text-4xl font-bold mb-3">
             Dispatch Not Found
           </h1>
           <p className="text-sm text-[var(--text-secondary)] mb-6">
@@ -109,7 +109,7 @@ export default function BlogPostPage() {
           transition={{ duration: 0.35 }}
         >
           {post.coverImage && (
-            <div className="relative h-52 sm:h-72 md:h-80 rounded-xl overflow-hidden mb-6 border border-[var(--border-color)] bg-[var(--bg-subtle)]">
+            <div className="relative h-52 sm:h-72 md:h-80 rounded-xl overflow-hidden mb-6 border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <img
                 src={post.coverImage}
                 alt={post.title}
@@ -121,11 +121,11 @@ export default function BlogPostPage() {
             </div>
           )}
 
-          <div className="flex items-center gap-3 mb-4">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold uppercase tracking-wider ${config.badgeClass}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-semibold uppercase tracking-wider ${config.badgeClass}`}
             >
-              <IconComp size={12} />
+              <IconComp size={11} />
               {config.label}
             </span>
             {post.createdAt && (
@@ -141,32 +141,38 @@ export default function BlogPostPage() {
             )}
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] mb-2 leading-tight">
+          <h1 className="font-display ink-display-crimson text-3xl sm:text-5xl font-bold tracking-[-0.03em] mb-2 leading-[1.08]">
             {post.title || post.titleBn}
           </h1>
           {post.titleBn && post.title && (
             <p className="text-base text-[var(--text-muted)] mb-6">{post.titleBn}</p>
           )}
 
-          <div className="pt-6 mt-6 border-t border-[var(--border-color)]">
-            <div className="text-[var(--text-secondary)] text-[15px] leading-relaxed whitespace-pre-wrap">
+          <div
+            className="pt-6 mt-6 border-t"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <div className="text-[var(--text-secondary)] text-[15px] leading-[1.8] whitespace-pre-wrap">
               {post.content || post.contentBn}
             </div>
           </div>
 
           {post.mangaId && (
-            <div className="mt-8 p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] flex items-center justify-between gap-4">
+            <div
+              className="mt-10 py-6 border-y flex flex-wrap items-center justify-between gap-4"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)] mb-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)] mb-1">
                   Related Series
                 </p>
                 <p className="text-sm text-[var(--text-secondary)]">
-                  Explore the full series record and external chapters.
+                  Explore the full series record and chapters.
                 </p>
               </div>
               <Link
                 href={`/manga/${post.mangaId}`}
-                className="btn-accent inline-flex items-center gap-1.5 text-xs whitespace-nowrap"
+                className="btn-accent min-h-[42px] px-5 inline-flex items-center gap-1.5 text-xs whitespace-nowrap"
               >
                 View Series <ArrowRight size={14} />
               </Link>

@@ -10,14 +10,26 @@ interface AdminHeaderProps {
 
 export function AdminHeader({ title, subtitle, actions }: AdminHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 mb-6 border-b border-[var(--border-color)]">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+    <div
+      className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 mb-7 border-b"
+      style={{ borderColor: 'var(--border-hairline)' }}
+    >
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--accent)] mb-1.5">
+          Editorial Console
+        </p>
+        <h1 className="font-display ink-display-crimson text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.05] text-balance">
           {title}
         </h1>
-        {subtitle && <p className="text-sm text-[var(--text-muted)] mt-1">{subtitle}</p>}
+        {subtitle && (
+          <p className="text-sm text-[var(--text-muted)] mt-1.5 leading-relaxed max-w-2xl">
+            {subtitle}
+          </p>
+        )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>
+      )}
     </div>
   );
 }

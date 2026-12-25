@@ -176,15 +176,9 @@ export function TelegramConnectCard() {
   if (!user) return null;
 
   return (
-    <div
-      className="p-2.5 rounded-lg space-y-2"
-      style={{
-        background: 'var(--bg-primary)',
-        border: '1px solid var(--border-color)',
-      }}
-    >
+    <div className="py-1 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
           <Send size={11} className="text-[var(--accent)]" />
           Telegram Alerts
         </span>
@@ -192,29 +186,29 @@ export function TelegramConnectCard() {
           type="button"
           onClick={() => fetchStatus(false)}
           disabled={loading}
-          className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="min-w-[30px] min-h-[30px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
           aria-label="Refresh Telegram status"
           title="Refresh status"
         >
-          <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
+          <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 py-1.5 text-xs text-[var(--text-muted)]">
+        <div className="flex items-center gap-2 py-1 text-xs text-[var(--text-muted)]">
           <Loader2 size={13} className="animate-spin" />
           Checking status...
         </div>
       ) : status?.linked ? (
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-500">
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
             <CheckCircle2 size={13} className="shrink-0" />
             <span className="truncate">
               Connected{status.telegramUsername ? ` as @${status.telegramUsername}` : ''}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-1">
+          <div className="flex items-center justify-between gap-2 pt-0.5">
             <span className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
               {status.notificationsEnabled ? <Bell size={12} /> : <BellOff size={12} />}
               Chapter DMs
@@ -241,15 +235,14 @@ export function TelegramConnectCard() {
             type="button"
             onClick={handleDisconnect}
             disabled={disconnecting}
-            className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-glow)] transition-colors cursor-pointer"
-            style={{ border: '1px solid var(--border-color)' }}
+            className="w-full min-h-[38px] flex items-center justify-center gap-1.5 px-3 rounded-full text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[#E11D48]/[0.08] border border-[var(--border-hairline)] transition-colors cursor-pointer"
           >
             <Unlink size={11} />
             {disconnecting ? 'Disconnecting...' : 'Disconnect Telegram'}
           </button>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <p className="text-[11px] text-[var(--text-muted)] leading-snug">
             Link your Telegram to get instant chapter DMs for bookmarked manga.
           </p>
@@ -257,7 +250,7 @@ export function TelegramConnectCard() {
             type="button"
             onClick={handleConnect}
             disabled={connecting}
-            className="w-full flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+            className="btn-accent w-full min-h-[40px] flex items-center justify-center gap-1.5 px-3 text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
             {connecting ? <Loader2 size={13} className="animate-spin" /> : <Send size={12} />}
             {connecting ? 'Generating Link...' : 'Connect Telegram'}

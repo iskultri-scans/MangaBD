@@ -17,22 +17,22 @@ const statusConfig = {
   pending: {
     icon: Clock,
     label: 'Pending',
-    badgeClass: 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+    badgeClass: 'text-amber-800 dark:text-amber-300 bg-amber-500/[0.1] border-amber-600/25 dark:border-amber-500/25',
   },
   approved: {
     icon: CheckCircle,
     label: 'Approved',
-    badgeClass: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    badgeClass: 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/[0.1] border-emerald-600/25 dark:border-emerald-500/25',
   },
   completed: {
     icon: CheckCircle,
     label: 'Completed',
-    badgeClass: 'text-sky-700 dark:text-sky-400 bg-sky-500/10 border-sky-500/20',
+    badgeClass: 'text-sky-800 dark:text-sky-300 bg-sky-500/[0.1] border-sky-600/25 dark:border-sky-500/25',
   },
   rejected: {
     icon: XCircle,
     label: 'Rejected',
-    badgeClass: 'text-red-700 dark:text-red-400 bg-red-500/10 border-red-500/20',
+    badgeClass: 'text-red-800 dark:text-red-300 bg-red-500/[0.1] border-red-600/25 dark:border-red-500/25',
   },
 };
 
@@ -119,21 +119,22 @@ export default function AdminRequestsPage() {
       />
 
       {/* Status Filter Tabs */}
-      <div className="flex gap-2 mb-6 overflow-x-auto no-scrollbar">
+      <div className="flex gap-2 mb-6 overflow-x-auto no-scrollbar pb-1">
         {(['all', 'pending', 'approved', 'completed', 'rejected'] as StatusFilter[]).map((status) => {
           const active = statusFilter === status;
           return (
             <button
               key={status}
+              type="button"
               onClick={() => setStatusFilter(status)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 border transition-colors ${
+              className={`min-h-[40px] px-4 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 border transition-colors ${
                 active
                   ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                  : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-[var(--text-primary)]'
+                  : 'bg-transparent text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
               }`}
             >
               <span>{status.charAt(0).toUpperCase() + status.slice(1)}</span>
-              <span className="font-mono-num opacity-80">({counts[status]})</span>
+              <span className="font-mono-num tabular-nums opacity-80">({counts[status]})</span>
             </button>
           );
         })}
@@ -141,18 +142,20 @@ export default function AdminRequestsPage() {
 
       {/* Requests List */}
       {loading ? (
-        <div className="space-y-2">
+        <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-24 rounded-xl" />
+            <div key={i} className="py-4">
+              <div className="skeleton h-20 rounded-xl" />
+            </div>
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-12 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-          <MessageSquare size={36} className="mx-auto text-[var(--text-muted)] mb-3" />
+        <div className="text-center py-14 border-y border-[var(--border-hairline)]">
+          <MessageSquare size={32} className="mx-auto text-[var(--text-muted)] mb-3" />
           <p className="text-[var(--text-muted)] text-sm">No requests found for this filter.</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="border-y border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
           {filtered.map((request) => {
             const status = statusConfig[request.status] || statusConfig.pending;
             const StatusIcon = status.icon;
@@ -160,16 +163,16 @@ export default function AdminRequestsPage() {
             return (
               <div
                 key={request.id}
-                className="rounded-xl p-4 sm:p-5 border border-[var(--border-color)] bg-[var(--bg-secondary)]"
+                className="py-4 sm:py-5 hover:bg-[var(--bg-subtle)]/40 transition-colors"
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       <h3 className="text-sm font-semibold text-[var(--text-primary)] truncate">
                         {request.mangaTitle || request.mangaTitleBn}
                       </h3>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap ${status.badgeClass}`}
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap ${status.badgeClass}`}
                       >
                         <StatusIcon size={10} />
                         {status.label}
@@ -178,18 +181,20 @@ export default function AdminRequestsPage() {
                     {request.mangaTitleBn && request.mangaTitle && (
                       <p className="text-xs text-[var(--text-muted)] mb-1">{request.mangaTitleBn}</p>
                     )}
-                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 mb-2 leading-relaxed">
+                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 mb-2.5 leading-relaxed">
                       {request.description}
                     </p>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
+                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-[var(--text-muted)]">
                       <span>by {request.requestedBy}</span>
-                      <span className="inline-flex items-center gap-1 font-mono-num">
+                      <span className="inline-flex items-center gap-1 font-mono-num tabular-nums">
                         <ThumbsUp size={11} />
                         {request.upvotes}
                       </span>
                       {request.createdAt && (
-                        <span className="font-mono-num">
-                          {new Date(request.createdAt.seconds * 1000).toLocaleDateString()}
+                        <span className="font-mono-num tabular-nums">
+                          {new Date(request.createdAt.seconds * 1000).toLocaleDateString('en-US', {
+                            timeZone: 'UTC',
+                          })}
                         </span>
                       )}
                       {request.adminNote && (
@@ -203,38 +208,46 @@ export default function AdminRequestsPage() {
                     {request.status === 'pending' && (
                       <>
                         <button
+                          type="button"
                           onClick={() => handleStatusChange(request.id, 'approved')}
                           disabled={isLoading}
-                          className="p-1.5 rounded-lg text-emerald-500 hover:bg-emerald-500/10 transition-colors"
+                          aria-label="Approve request"
+                          className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/[0.1] transition-colors disabled:opacity-50"
                           title="Approve"
                         >
-                          <CheckCircle size={16} />
+                          <CheckCircle size={17} />
                         </button>
                         <button
+                          type="button"
                           onClick={() => { setNoteTarget(request); setNoteText(''); }}
-                          className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors"
+                          aria-label="Reject request with note"
+                          className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-red-700 dark:text-red-400 hover:bg-red-500/[0.1] transition-colors"
                           title="Reject with note"
                         >
-                          <XCircle size={16} />
+                          <XCircle size={17} />
                         </button>
                       </>
                     )}
                     {request.status === 'approved' && (
                       <button
+                        type="button"
                         onClick={() => handleStatusChange(request.id, 'completed')}
                         disabled={isLoading}
-                        className="p-1.5 rounded-lg text-sky-500 hover:bg-sky-500/10 transition-colors"
+                        aria-label="Mark request complete"
+                        className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-sky-700 dark:text-sky-400 hover:bg-sky-500/[0.1] transition-colors disabled:opacity-50"
                         title="Mark Complete"
                       >
-                        <CheckCircle size={16} />
+                        <CheckCircle size={17} />
                       </button>
                     )}
                     <button
+                      type="button"
                       onClick={() => setDeleteTarget(request)}
-                      className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 transition-colors"
+                      aria-label="Delete request"
+                      className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/[0.08] transition-colors"
                       title="Delete"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={15} />
                     </button>
                   </div>
                 </div>
@@ -248,39 +261,55 @@ export default function AdminRequestsPage() {
       <AnimatePresence>
         {noteTarget && (
           <>
-            <div className="fixed inset-0 z-40 bg-black/55" onClick={() => setNoteTarget(null)} />
+            <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px]" onClick={() => setNoteTarget(null)} />
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90%] max-w-md rounded-xl p-6 border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xl"
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[92%] max-w-md rounded-2xl overflow-hidden"
+              style={{
+                background: 'var(--glass-bg)',
+                backdropFilter: 'blur(24px) saturate(140%)',
+                WebkitBackdropFilter: 'blur(24px) saturate(140%)',
+                border: '1px solid var(--border-strong)',
+                boxShadow: 'var(--shadow-dock)',
+              }}
             >
-              <h3 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-2">
-                Reject Request — Add Note
-              </h3>
-              <p className="text-sm text-[var(--text-secondary)] mb-3">
-                {noteTarget.mangaTitle}
-              </p>
-              <textarea
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-                rows={3}
-                className="w-full px-3.5 py-2.5 rounded-lg text-sm outline-none border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)] mb-4"
-                placeholder="Optional rejection reason..."
-              />
-              <div className="flex gap-2 justify-end">
-                <button
-                  onClick={() => setNoteTarget(null)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => handleStatusChange(noteTarget.id, 'rejected', noteText || undefined)}
-                  className="btn-accent text-xs py-2 px-4"
-                >
-                  Reject
-                </button>
+              <div
+                className="px-6 py-4 border-b"
+                style={{ borderColor: 'var(--border-hairline)' }}
+              >
+                <h3 className="ink-display-crimson text-lg font-bold tracking-tight">
+                  Reject Request — Add Note
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5 truncate">
+                  {noteTarget.mangaTitle}
+                </p>
+              </div>
+              <div className="p-6">
+                <textarea
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  rows={3}
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none border border-[var(--border-hairline)] bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] mb-5 transition-colors"
+                  placeholder="Optional rejection reason..."
+                />
+                <div className="flex gap-2.5 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setNoteTarget(null)}
+                    className="btn-tactile-secondary min-h-[42px] px-5 text-xs"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange(noteTarget.id, 'rejected', noteText || undefined)}
+                    className="btn-accent min-h-[42px] px-5 text-xs"
+                  >
+                    Reject
+                  </button>
+                </div>
               </div>
             </motion.div>
           </>

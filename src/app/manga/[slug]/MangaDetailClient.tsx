@@ -24,7 +24,7 @@ export function MangaDetailClient({ manga, genreSlugs }: MangaDetailClientProps)
 
   return (
     <PublicLayout genres={genreSlugs}>
-      <div className="pb-12">
+      <div className="pb-16">
         <MangaDetail manga={manga} />
       </div>
     </PublicLayout>
@@ -39,28 +39,28 @@ function AdultContentGate({
   mangaTitleBn?: string;
 }) {
   return (
-    <div className="max-w-md mx-auto px-4 py-20 text-center">
-      <div className="w-16 h-16 mx-auto mb-6 rounded-xl border border-red-500/30 bg-red-500/10 flex items-center justify-center">
+    <div className="max-w-md mx-auto px-5 py-24 text-center">
+      <div className="w-16 h-16 mx-auto mb-6 rounded-full border border-[#E11D48]/30 bg-[#E11D48]/[0.09] flex items-center justify-center">
         <ShieldAlert size={28} className="text-[var(--accent)]" />
       </div>
 
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)] mb-1.5">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)] mb-2">
         Age Restriction
       </p>
-      <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] mb-2">
+      <h1 className="font-display ink-display-crimson text-3xl sm:text-4xl font-bold tracking-[-0.03em] mb-3">
         18+ Restricted Content
       </h1>
       <p className="text-sm text-[var(--text-secondary)] mb-1">
         <strong className="text-[var(--text-primary)]">{mangaTitle}</strong>
         {mangaTitleBn && <> ({mangaTitleBn})</>}
       </p>
-      <p className="text-sm text-[var(--text-muted)] mb-7 leading-relaxed">
+      <p className="text-sm text-[var(--text-muted)] mb-8 leading-relaxed">
         This series is marked as mature (18+). Switch to 18+ Mode using the content toggle in the top navigation bar to view it.
       </p>
 
       <Link
         href="/"
-        className="btn-accent inline-flex items-center gap-2 text-sm"
+        className="btn-accent inline-flex items-center gap-2 text-sm min-h-[44px]"
       >
         <ArrowLeft size={15} /> Back to Home
       </Link>

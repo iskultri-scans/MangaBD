@@ -16,22 +16,28 @@ export default function DmcaPage() {
 
   return (
     <PublicLayout genres={genreSlugs}>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-        <header className="pb-6 mb-8 border-b border-[var(--border-color)]">
-          <div className="flex items-center gap-2 text-[var(--accent)] mb-1.5">
-            <Shield size={16} />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+      <div className="max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
+        <header
+          className="pb-6 mb-8 border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <div className="flex items-center gap-2 text-[var(--accent)] mb-2">
+            <Shield size={15} />
+            <span className="text-[11px] font-medium uppercase tracking-[0.18em]">
               Legal &amp; Attribution
             </span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-display ink-display-crimson text-3xl sm:text-5xl font-bold tracking-[-0.03em]">
             DMCA &amp; Disclaimer
           </h1>
         </header>
 
-        <div className="space-y-5 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-          <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-6">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-2">
+        <div className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-[1.8]">
+          <section
+            className="py-6 first:pt-0 border-b"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <h2 className="font-display text-lg font-bold tracking-[-0.015em] text-[var(--text-primary)] mb-2">
               Important Notice
             </h2>
             <p>
@@ -39,8 +45,11 @@ export default function DmcaPage() {
             </p>
           </section>
 
-          <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-6">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-2">
+          <section
+            className="py-6 border-b"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <h2 className="font-display text-lg font-bold tracking-[-0.015em] text-[var(--text-primary)] mb-2">
               External Links
             </h2>
             <p>
@@ -48,8 +57,11 @@ export default function DmcaPage() {
             </p>
           </section>
 
-          <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-6">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-2">
+          <section
+            className="py-6 border-b"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <h2 className="font-display text-lg font-bold tracking-[-0.015em] text-[var(--text-primary)] mb-2">
               Fan-Translated Content
             </h2>
             <p>
@@ -57,8 +69,8 @@ export default function DmcaPage() {
             </p>
           </section>
 
-          <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-6">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-2">
+          <section className="py-6">
+            <h2 className="font-display text-lg font-bold tracking-[-0.015em] text-[var(--text-primary)] mb-2">
               Takedown Requests
             </h2>
             <p>
@@ -75,7 +87,10 @@ export default function DmcaPage() {
             </div>
           </section>
 
-          <div className="text-center pt-6 border-t border-[var(--border-color)]">
+          <div
+            className="text-center pt-6 border-t"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
             <p className="text-xs text-[var(--text-muted)]">
               Created by MD MEHADI HASAN
             </p>

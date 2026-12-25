@@ -30,7 +30,7 @@ export function PublicLayout({ children, genres }: PublicLayoutProps) {
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
       />
       <main className="flex-1">{children}</main>
-      <div className="pb-14 lg:pb-0">
+      <div className="pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0">
         <Footer genres={genres} />
       </div>
       <MobileBottomNav

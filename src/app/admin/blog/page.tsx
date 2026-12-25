@@ -19,17 +19,17 @@ const typeOptions = [
   {
     value: 'announcement',
     label: 'Announcement',
-    badgeClass: 'text-[var(--accent)] bg-[var(--accent-glow)] border-[var(--border-color)]',
+    badgeClass: 'text-[var(--accent)]',
   },
   {
     value: 'upcoming',
     label: 'Upcoming',
-    badgeClass: 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+    badgeClass: 'text-amber-800 dark:text-amber-300',
   },
   {
     value: 'update',
     label: 'New Release',
-    badgeClass: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    badgeClass: 'text-emerald-800 dark:text-emerald-300',
   },
 ];
 
@@ -141,7 +141,7 @@ export default function AdminBlogPage() {
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-lg text-sm outline-none border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)] transition-colors';
+    'w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm outline-none border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] transition-colors';
 
   return (
     <div>
@@ -150,8 +150,9 @@ export default function AdminBlogPage() {
         subtitle="Manage journal dispatches and site-wide announcements"
         actions={
           <button
+            type="button"
             onClick={() => { resetForm(); setShowForm(!showForm); }}
-            className="btn-accent inline-flex items-center gap-2 text-sm"
+            className="btn-accent inline-flex items-center justify-center gap-2 min-h-[42px] px-5 text-sm whitespace-nowrap"
           >
             {showForm ? <X size={15} /> : <Plus size={15} />}
             {showForm ? 'Cancel' : 'New Post'}
@@ -165,11 +166,11 @@ export default function AdminBlogPage() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden mb-6"
+            className="overflow-hidden mb-8"
           >
             <form
               onSubmit={handleSubmit}
-              className="rounded-xl p-5 sm:p-6 space-y-4 border border-[var(--border-color)] bg-[var(--bg-secondary)]"
+              className="border-y border-[var(--border-hairline)] py-6 space-y-4"
             >
               <h3 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)]">
                 {editingId ? 'Edit Post' : 'New Dispatch'}
@@ -254,18 +255,18 @@ export default function AdminBlogPage() {
                 />
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2.5 pt-2">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-accent text-xs py-2.5 px-5"
+                  className="btn-accent min-h-[44px] px-6 text-sm disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : editingId ? 'Update Post' : 'Create Post'}
                 </button>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="px-4 py-2.5 rounded-lg text-xs border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                  className="btn-tactile-secondary min-h-[44px] px-5 text-sm"
                 >
                   Cancel
                 </button>
@@ -277,28 +278,30 @@ export default function AdminBlogPage() {
 
       {/* Announcements List */}
       {loading ? (
-        <div className="space-y-2">
+        <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-16 rounded-lg" />
+            <div key={i} className="py-3.5">
+              <div className="skeleton h-12 rounded-xl" />
+            </div>
           ))}
         </div>
       ) : announcements.length === 0 ? (
-        <div className="text-center py-12 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-          <Megaphone size={36} className="mx-auto text-[var(--text-muted)] mb-3" />
+        <div className="text-center py-14 border-y border-[var(--border-hairline)]">
+          <Megaphone size={32} className="mx-auto text-[var(--text-muted)] mb-3" />
           <p className="text-[var(--text-muted)] text-sm">No announcements yet. Create your first post!</p>
         </div>
       ) : (
-        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] divide-y divide-[var(--border-color)]">
+        <div className="border-y border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
           {announcements.map((announcement) => {
             const typeOpt = typeOptions.find((t) => t.value === announcement.type) || typeOptions[0];
             return (
               <div
                 key={announcement.id}
-                className="flex items-center justify-between px-4 py-3.5 hover:bg-[var(--bg-subtle)] transition-colors group"
+                className="flex items-center justify-between gap-3 py-4 hover:bg-[var(--bg-subtle)]/60 transition-colors"
               >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 flex-1 min-w-0">
                   <span
-                    className={`flex-shrink-0 px-2.5 py-0.5 rounded-md border text-[10px] font-semibold uppercase tracking-wider ${typeOpt.badgeClass}`}
+                    className={`flex-shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] sm:w-28 ${typeOpt.badgeClass}`}
                   >
                     {typeOpt.label}
                   </span>
@@ -306,23 +309,27 @@ export default function AdminBlogPage() {
                     <p className="text-sm font-medium text-[var(--text-primary)] truncate">
                       {announcement.title || announcement.titleBn}
                     </p>
-                    <p className="text-xs text-[var(--text-muted)] truncate">
+                    <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">
                       {announcement.content.slice(0, 80)}...
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+                <div className="flex items-center gap-1 flex-shrink-0">
                   <button
+                    type="button"
                     onClick={() => handleEdit(announcement)}
-                    className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                    aria-label="Edit post"
+                    className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
                   >
-                    <Edit3 size={14} />
+                    <Edit3 size={15} />
                   </button>
                   <button
+                    type="button"
                     onClick={() => setDeleteTarget(announcement)}
-                    className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 transition-colors"
+                    aria-label="Delete post"
+                    className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/[0.08] transition-colors"
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={15} />
                   </button>
                 </div>
               </div>

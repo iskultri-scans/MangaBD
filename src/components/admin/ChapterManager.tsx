@@ -331,7 +331,7 @@ export function ChapterManager({
   };
 
   const inputClass =
-    'w-full px-3 py-2 rounded-lg text-sm outline-none border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:border-[var(--accent)] transition-colors';
+    'w-full min-h-[44px] px-4 py-2.5 rounded-xl text-sm outline-none border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] transition-colors';
 
   const progressPct =
     uploadProgress && uploadProgress.total > 0
@@ -348,10 +348,13 @@ export function ChapterManager({
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
-          <BookOpen size={17} className="text-[var(--accent)]" />
-          Chapters <span className="font-mono-num text-sm font-normal text-[var(--text-muted)]">({chapters.length})</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)] flex items-center gap-2">
+          <BookOpen size={17} className="text-[var(--accent)] shrink-0" />
+          <span>Chapters</span>
+          <span className="font-mono-num tabular-nums text-sm font-normal text-[var(--text-muted)]">
+            {chapters.length}
+          </span>
         </h3>
         <button
           type="button"
@@ -362,18 +365,23 @@ export function ChapterManager({
               setNewChapterNumber(String(suggestedNextChapter));
             }
           }}
-          className="btn-accent flex items-center gap-1.5 text-xs py-2 px-3.5 cursor-pointer"
+          className="btn-accent min-h-[42px] inline-flex items-center gap-1.5 text-xs py-2 px-4 cursor-pointer"
         >
           <Plus size={14} /> {showAddForm ? 'Hide Form' : 'Add Chapter'}
         </button>
       </div>
 
       {showAddForm && (
-        <div className="p-4 sm:p-5 rounded-xl mb-5 space-y-3.5 border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div
+          className="py-5 px-0 sm:px-5 mb-6 space-y-4 border-y sm:border sm:rounded-2xl bg-transparent sm:bg-[var(--bg-secondary)]"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs text-[var(--text-muted)]">Chapter Number *</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Chapter Number *
+                </label>
                 {!newChapterNumber && (
                   <button
                     type="button"
@@ -389,12 +397,14 @@ export function ChapterManager({
                 value={newChapterNumber}
                 onChange={(e) => setNewChapterNumber(e.target.value)}
                 placeholder={String(suggestedNextChapter)}
-                className={`${inputClass} font-mono-num`}
+                className={`${inputClass} font-mono-num tabular-nums`}
                 min="1"
               />
             </div>
             <div>
-              <label className="text-xs text-[var(--text-muted)] mb-1 block">Chapter Title</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)] mb-1.5 block">
+                Chapter Title
+              </label>
               <input
                 type="text"
                 value={newChapterTitle}
@@ -406,9 +416,9 @@ export function ChapterManager({
           </div>
 
           <div>
-            <label className="text-xs text-[var(--text-muted)] mb-1.5 flex items-center gap-1.5">
-              <Upload size={12} className="text-[var(--accent)]" />
-              Chapter Pages (Telegram CDN — auto-compressed WebP/JPEG if &gt;3.5MB, 4MB server cap)
+            <label className="text-xs text-[var(--text-secondary)] mb-2 flex items-start sm:items-center gap-1.5 leading-snug">
+              <Upload size={13} className="text-[var(--accent)] shrink-0 mt-0.5 sm:mt-0" />
+              <span>Chapter Pages (Telegram CDN — auto-compressed WebP/JPEG if &gt;3.5MB, 4MB server cap)</span>
             </label>
             <input
               ref={fileInputRef}
@@ -417,10 +427,10 @@ export function ChapterManager({
               accept="image/*"
               onChange={handleFileChange}
               disabled={adding}
-              className="block w-full text-xs text-[var(--text-secondary)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[var(--accent-glow)] file:text-[var(--accent)] hover:file:bg-[var(--accent)] hover:file:text-white file:transition-colors file:cursor-pointer cursor-pointer rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-1.5"
+              className="block w-full min-h-[48px] text-xs text-[var(--text-secondary)] file:mr-3 file:py-2.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#E11D48]/[0.1] file:text-[var(--accent)] hover:file:bg-[var(--accent)] hover:file:text-white file:transition-colors file:cursor-pointer cursor-pointer rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-1.5"
             />
             {selectedFiles.length > 0 && (
-              <p className="text-[11px] text-[var(--text-secondary)] mt-1.5 font-mono-num">
+              <p className="text-xs text-[var(--text-secondary)] mt-2 font-mono-num tabular-nums">
                 {selectedFiles.length} {selectedFiles.length === 1 ? 'page' : 'pages'} selected
                 {Object.keys(uploadedPagesMap).length > 0 &&
                   ` · ${Object.keys(uploadedPagesMap).length} uploaded`}
@@ -429,40 +439,50 @@ export function ChapterManager({
           </div>
 
           {uploadProgress && (
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[var(--text-secondary)] font-medium">
+            <div
+              className="space-y-2 py-3.5 px-4 rounded-xl border bg-[var(--bg-primary)]"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-[var(--text-primary)] font-medium">
                   Uploading pages (concurrency {UPLOAD_CONCURRENCY}, retry {MAX_RETRIES})...
                 </span>
-                <span className="font-mono-num text-[var(--accent)] font-semibold">
+                <span className="font-mono-num tabular-nums text-[var(--accent)] font-semibold">
                   {uploadProgress.current} / {uploadProgress.total} ({progressPct}%)
                   {failedPages.length > 0 ? ` · ${failedPages.length} failed` : ''}
                 </span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[var(--bg-primary)] overflow-hidden border border-[var(--border-color)]">
+              <div
+                className="w-full h-2.5 rounded-full overflow-hidden"
+                style={{ background: 'var(--bg-subtle)' }}
+              >
                 <div
-                  className="h-full bg-[var(--accent)] transition-all duration-200"
+                  className="h-full bg-[var(--accent)] rounded-full transition-all duration-200"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 ছবি চ্যানেলে যেতে পারে, retry নিরাপদ। (Wait up to 90s/page on slow uploads.)
               </p>
             </div>
           )}
 
           {failedPages.length > 0 && (
-            <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/10 space-y-1.5">
-              <p className="text-xs font-semibold text-red-400 flex items-center gap-1.5">
-                <AlertTriangle size={13} />
-                {failedPages.length} page(s) failed (remaining pages continued):
+            <div className="p-4 rounded-xl border border-red-600/30 dark:border-red-500/35 bg-red-500/[0.08] space-y-2">
+              <p className="text-xs sm:text-sm font-semibold text-red-800 dark:text-red-300 flex items-center gap-1.5">
+                <AlertTriangle size={14} className="shrink-0 text-red-700 dark:text-red-400" />
+                <span>{failedPages.length} page(s) failed (remaining pages continued):</span>
               </p>
-              <p className="text-[11px] text-amber-300/90">
+              <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
                 ছবি চ্যানেলে যেতে পারে, retry নিরাপদ — Resume Upload চাপলে শুধু বাকি পেজগুলো আপলোড হবে।
               </p>
-              <ul className="max-h-32 overflow-y-auto space-y-1 text-[11px] text-red-200/90 font-mono-num">
+              <ul className="max-h-36 overflow-y-auto space-y-1.5 pt-1 text-xs text-red-900 dark:text-red-200 font-mono-num">
                 {failedPages.map((fail) => (
-                  <li key={fail.pageNumber} className="truncate" title={`Page ${fail.pageNumber} (${fail.filename}): ${fail.error}`}>
+                  <li
+                    key={fail.pageNumber}
+                    className="truncate border-b last:border-b-0 pb-1 border-red-600/15 dark:border-red-400/15"
+                    title={`Page ${fail.pageNumber} (${fail.filename}): ${fail.error}`}
+                  >
                     Page {fail.pageNumber} ({fail.filename}): {fail.error}
                   </li>
                 ))}
@@ -471,7 +491,7 @@ export function ChapterManager({
           )}
 
           <div>
-            <label className="text-xs text-[var(--text-muted)] mb-1 block">
+            <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)] mb-1.5 block">
               External Read Link {selectedFiles.length > 0 ? '(Optional fallback)' : '*'}
             </label>
             <input
@@ -483,47 +503,50 @@ export function ChapterManager({
             />
           </div>
 
-          <div className="space-y-2 pt-1">
-            <label className="flex items-center gap-2.5 cursor-pointer">
+          <div
+            className="divide-y border-y"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <label className="flex items-center gap-3 min-h-[46px] py-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={watermarkEnabled}
                 onChange={(e) => setWatermarkEnabled(e.target.checked)}
                 disabled={adding}
-                className="w-4 h-4 rounded accent-[var(--accent)]"
+                className="w-[18px] h-[18px] rounded accent-[var(--accent)] shrink-0"
               />
-              <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <Shield size={12} className="text-[var(--accent)]" />
+              <span className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--text-primary)]">
+                <Shield size={14} className="text-[var(--accent)] shrink-0" />
                 Stamp subtle &ldquo;MangaBD&rdquo; watermark on uploaded pages
               </span>
             </label>
 
-            <label className="flex items-center gap-2.5 cursor-pointer">
+            <label className="flex items-center gap-3 min-h-[46px] py-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={notifyTelegram}
                 onChange={(e) => setNotifyTelegram(e.target.checked)}
                 disabled={adding}
-                className="w-4 h-4 rounded accent-[var(--accent)]"
+                className="w-[18px] h-[18px] rounded accent-[var(--accent)] shrink-0"
               />
-              <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <Send size={12} className="text-[var(--accent)]" />
+              <span className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--text-primary)]">
+                <Send size={14} className="text-[var(--accent)] shrink-0" />
                 Notify Telegram Subscribers (Main Channel + Bookmarked Users)
               </span>
             </label>
           </div>
 
-          <div className="flex gap-2 pt-1">
+          <div className="flex flex-wrap gap-2.5 pt-1">
             <button
               type="button"
               onClick={handleAddChapter}
               disabled={adding}
-              className="btn-accent text-xs py-2 px-4 inline-flex items-center gap-1.5 cursor-pointer"
+              className="btn-accent min-h-[46px] flex-1 sm:flex-none text-sm py-2.5 px-6 inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               {adding ? (
-                <Loader2 size={13} className="animate-spin" />
+                <Loader2 size={15} className="animate-spin" />
               ) : hasPartialUpload ? (
-                <RefreshCw size={13} />
+                <RefreshCw size={15} />
               ) : null}
               {adding ? 'Publishing...' : hasPartialUpload ? 'Resume Upload' : 'Publish Chapter'}
             </button>
@@ -531,7 +554,7 @@ export function ChapterManager({
               type="button"
               onClick={() => setShowAddForm(false)}
               disabled={adding}
-              className="px-4 py-2 rounded-lg text-xs border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="btn-tactile-secondary min-h-[46px] px-5 py-2.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Cancel
             </button>
@@ -542,33 +565,39 @@ export function ChapterManager({
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="skeleton h-12 rounded-lg" />
+            <div key={i} className="skeleton h-14 rounded-lg" />
           ))}
         </div>
       ) : chapters.length === 0 ? (
-        <div className="text-center py-8 text-[var(--text-muted)] text-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+        <div
+          className="text-center py-10 text-[var(--text-muted)] text-sm border-y"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
           No chapters yet. Click &quot;Add Chapter&quot; to get started.
         </div>
       ) : (
-        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] divide-y divide-[var(--border-color)]">
+        <div
+          className="border-y divide-y divide-[var(--border-hairline)]"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
           {chapters.map((chapter) => (
             <div
               key={chapter.id}
-              className="flex items-center justify-between px-4 py-3 hover:bg-[var(--bg-subtle)] transition-colors group"
+              className="flex items-center justify-between gap-3 py-3.5 px-2 sm:px-3 min-h-[60px] hover:bg-[var(--bg-subtle)] transition-colors group"
             >
-              <div className="flex items-center gap-3 flex-1 min-w-0">
-                <span className="font-mono-num flex-shrink-0 w-9 h-8 rounded-md flex items-center justify-center text-xs font-bold bg-[var(--accent-glow)] text-[var(--accent)]">
-                  {chapter.chapterNumber}
+              <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                <span className="font-mono-num tabular-nums flex-shrink-0 w-10 text-sm font-bold text-[var(--accent)]">
+                  {String(chapter.chapterNumber).padStart(2, '0')}
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-[var(--text-primary)] truncate">
                     {chapter.title || `Chapter ${chapter.chapterNumber}`}
                   </p>
-                  <p className="text-xs text-[var(--text-muted)] truncate flex items-center gap-1.5">
+                  <p className="text-xs text-[var(--text-muted)] truncate flex items-center gap-1.5 mt-0.5">
                     {chapter.pages && chapter.pages.length > 0 ? (
                       <>
                         <Layers size={11} className="text-[var(--accent)] shrink-0" />
-                        <span>{chapter.pages.length} Telegram CDN pages</span>
+                        <span className="font-mono-num tabular-nums">{chapter.pages.length} Telegram CDN pages</span>
                       </>
                     ) : (
                       <span>{chapter.readLink}</span>
@@ -576,33 +605,36 @@ export function ChapterManager({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 shrink-0">
                 {chapter.pages && chapter.pages.length > 0 && mangaSlug ? (
                   <a
                     href={`/read/${encodeURIComponent(mangaSlug)}/${chapter.chapterNumber}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--bg-subtle)] transition-colors"
                     title="Open internal reader"
+                    aria-label="Open internal reader"
                   >
-                    <ExternalLink size={14} />
+                    <ExternalLink size={15} />
                   </a>
                 ) : chapter.readLink ? (
                   <a
                     href={chapter.readLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+                    aria-label="Open chapter link"
                   >
-                    <ExternalLink size={14} />
+                    <ExternalLink size={15} />
                   </a>
                 ) : null}
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(chapter)}
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 transition-colors cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                  aria-label={`Delete chapter ${chapter.chapterNumber}`}
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={15} />
                 </button>
               </div>
             </div>

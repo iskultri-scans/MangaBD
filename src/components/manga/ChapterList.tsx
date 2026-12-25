@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { BookOpen, ExternalLink, ChevronUp, Search } from 'lucide-react';
+import { BookOpen, ExternalLink, ChevronUp, Search, ArrowUpRight } from 'lucide-react';
+import { formatDate } from '@/lib/utils';
 import type { Chapter } from '@/lib/firestore';
 
 interface ChapterListProps {
@@ -15,6 +16,11 @@ export function ChapterList({ chapters, mangaTitle, mangaSlug }: ChapterListProp
   const [expanded, setExpanded] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortAsc, setSortAsc] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const filteredChapters = chapters.filter(
     (ch) =>
@@ -27,74 +33,85 @@ export function ChapterList({ chapters, mangaTitle, mangaSlug }: ChapterListProp
     : filteredChapters;
 
   return (
-    <div className="mt-8">
-      <button
-        type="button"
-        onClick={() => setExpanded(!expanded)}
-        className="w-full rounded-t-lg px-4 py-3.5 flex items-center justify-between text-left transition-colors cursor-pointer"
-        style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-color)',
-          borderBottom: expanded ? 'none' : '1px solid var(--border-color)',
-          borderRadius: expanded ? '8px 8px 0 0' : '8px',
-        }}
-      >
-        <div className="flex items-center gap-2.5">
-          <BookOpen size={18} className="text-[var(--accent)]" />
-          <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)]">
-            Chapters <span className="font-mono-num text-sm font-medium text-[var(--text-muted)] ml-1">({chapters.length})</span>
-          </h2>
+    <section
+      className="mt-12 sm:mt-14 pt-8 border-t"
+      style={{ borderColor: 'var(--border-hairline)' }}
+    >
+      {/* Clean Editorial Header */}
+      <div className="flex items-end justify-between gap-4 mb-5">
+        <div className="relative flex items-center gap-3 text-left group">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--accent)] mb-1.5">
+              Release Index
+            </p>
+            <h2 className="font-display ink-display-crimson text-2xl sm:text-3xl font-bold tracking-[-0.025em] inline-flex items-baseline gap-2.5">
+              Chapters
+              <span className="font-mono-num text-sm sm:text-base font-medium text-[var(--text-muted)]">
+                {chapters.length}
+              </span>
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            aria-expanded={expanded}
+            aria-label={expanded ? 'Collapse chapter list' : 'Expand chapter list'}
+            className="mt-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] cursor-pointer after:absolute after:inset-0"
+          >
+            <ChevronUp
+              size={18}
+              className={`transition-transform duration-200 ${
+                expanded ? '' : 'rotate-180'
+              }`}
+            />
+          </button>
         </div>
-        <ChevronUp
-          size={18}
-          className={`text-[var(--text-muted)] transition-transform duration-200 ${expanded ? '' : 'rotate-180'}`}
-        />
-      </button>
+
+        {expanded && (
+          <button
+            type="button"
+            onClick={() => setSortAsc(!sortAsc)}
+            className="px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer min-h-[38px]"
+            style={{
+              background: 'transparent',
+              borderColor: sortAsc ? 'var(--accent)' : 'var(--border-strong)',
+              color: sortAsc ? 'var(--accent)' : 'var(--text-secondary)',
+            }}
+          >
+            {sortAsc ? 'Oldest First' : 'Newest First'}
+          </button>
+        )}
+      </div>
 
       {expanded && (
-        <div
-          className="rounded-b-lg overflow-hidden"
-          style={{
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-color)',
-          }}
-        >
-          <div
-            className="p-3 border-b flex items-center gap-2.5"
-            style={{ borderColor: 'var(--border-color)' }}
-          >
-            <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter chapters..."
-                className="w-full pl-8 pr-3 py-2 rounded-lg text-xs outline-none focus:border-[var(--accent)]"
-                style={{
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-color)',
-                  color: 'var(--text-primary)',
-                }}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => setSortAsc(!sortAsc)}
-              className="px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
+        <div>
+          {/* Minimal Pill Filter Input */}
+          <div className="relative max-w-sm mb-4">
+            <Search
+              size={14}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter by chapter number or title..."
+              className="w-full pl-9 pr-4 py-2.5 rounded-full text-xs sm:text-sm outline-none transition-colors border focus:border-[var(--accent)]"
               style={{
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-color)',
-                color: sortAsc ? 'var(--accent)' : 'var(--text-secondary)',
+                background: 'var(--bg-subtle)',
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--text-primary)',
               }}
-            >
-              {sortAsc ? 'Oldest First' : 'Newest First'}
-            </button>
+            />
           </div>
 
-          <div className="max-h-[480px] overflow-y-auto divide-y" style={{ borderColor: 'var(--border-color)' }}>
+          {/* Box-Free Hairline Timeline Rows */}
+          <div
+            className="border-t max-h-[560px] overflow-y-auto pr-1"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
             {sortedChapters.length === 0 ? (
-              <div className="text-center py-10 text-[var(--text-muted)] text-sm">
+              <div className="text-center py-12 text-[var(--text-muted)] text-sm">
                 {chapters.length === 0 ? 'No chapters available yet.' : 'No matching chapters found.'}
               </div>
             ) : (
@@ -102,51 +119,94 @@ export function ChapterList({ chapters, mangaTitle, mangaSlug }: ChapterListProp
                 const hostedCount = chapter.pages?.length || 0;
                 const hasPages = hostedCount > 0;
                 const internalHref = `/read/${encodeURIComponent(mangaSlug)}/${chapter.chapterNumber}`;
+                const safeExternal =
+                  chapter.readLink && /^https?:\/\//i.test(chapter.readLink)
+                    ? chapter.readLink
+                    : null;
+                const dateLabel =
+                  mounted && chapter.createdAt ? formatDate(chapter.createdAt) : '';
 
-                return (
-                  <div
-                    key={chapter.id}
-                    className="w-full flex items-center justify-between gap-3 px-4 py-3 min-h-[56px] transition-colors hover:bg-[var(--bg-subtle)] group"
-                  >
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <span
-                        className="shrink-0 min-w-[40px] h-8 px-2 rounded-md flex items-center justify-center font-mono-num text-xs font-semibold"
-                        style={{
-                          background: 'var(--accent-glow)',
-                          color: 'var(--accent)',
-                        }}
-                      >
-                        {chapter.chapterNumber}
+                const rowInner = (
+                  <>
+                    <div className="flex items-center gap-3.5 sm:gap-5 flex-1 min-w-0">
+                      <span className="shrink-0 w-10 sm:w-12 font-mono-num text-sm sm:text-base font-bold text-[var(--accent)]/85 group-hover:text-[var(--accent)] transition-colors">
+                        {String(chapter.chapterNumber).padStart(2, '0')}
                       </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-[var(--text-primary)] truncate group-hover:text-[var(--accent)] transition-colors">
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm sm:text-[15px] font-medium text-[var(--text-primary)] truncate group-hover:text-[var(--accent)] transition-colors">
                           {chapter.title || `Chapter ${chapter.chapterNumber}`}
                         </p>
-                        <p className="text-xs text-[var(--text-muted)] truncate">
-                          {hasPages ? `${hostedCount} pages · Internal Reader` : mangaTitle}
+                        <p className="text-[11px] sm:text-xs text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5 truncate font-mono-num">
+                          <span>{hasPages ? `${hostedCount} pages` : mangaTitle}</span>
+                          {dateLabel && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{dateLabel}</span>
+                            </>
+                          )}
                         </p>
                       </div>
                     </div>
 
-                    {hasPages ? (
-                      <Link
-                        href={internalHref}
-                        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors"
-                      >
-                        <BookOpen size={13} />
-                        Read
-                      </Link>
-                    ) : chapter.readLink ? (
-                      <a
-                        href={chapter.readLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
-                      >
-                        Read
-                        <ExternalLink size={12} />
-                      </a>
-                    ) : null}
+                    <span className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition-colors bg-[var(--bg-subtle)] text-[var(--text-primary)] group-hover:bg-[var(--accent)] group-hover:text-white">
+                      {hasPages ? (
+                        <>
+                          <BookOpen size={13} />
+                          Read
+                        </>
+                      ) : safeExternal ? (
+                        <>
+                          Read
+                          <ExternalLink size={12} />
+                        </>
+                      ) : (
+                        <>
+                          <ArrowUpRight size={13} />
+                        </>
+                      )}
+                    </span>
+                  </>
+                );
+
+                const rowClass =
+                  'group w-full flex items-center justify-between gap-3 py-3.5 sm:py-4 px-2 sm:px-3 min-h-[60px] border-b last:border-b-0 transition-colors hover:bg-[var(--bg-subtle)]';
+
+                if (hasPages) {
+                  return (
+                    <Link
+                      key={chapter.id}
+                      href={internalHref}
+                      className={rowClass}
+                      style={{ borderColor: 'var(--border-hairline)' }}
+                    >
+                      {rowInner}
+                    </Link>
+                  );
+                }
+
+                if (safeExternal) {
+                  return (
+                    <a
+                      key={chapter.id}
+                      href={safeExternal}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={rowClass}
+                      style={{ borderColor: 'var(--border-hairline)' }}
+                    >
+                      {rowInner}
+                    </a>
+                  );
+                }
+
+                return (
+                  <div
+                    key={chapter.id}
+                    className={rowClass}
+                    style={{ borderColor: 'var(--border-hairline)' }}
+                  >
+                    {rowInner}
                   </div>
                 );
               })
@@ -154,6 +214,6 @@ export function ChapterList({ chapters, mangaTitle, mangaSlug }: ChapterListProp
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -64,20 +64,23 @@ export function AdminSidebar({ onSignOut }: AdminSidebarProps) {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-64 h-screen sticky top-0 flex-col border-r border-[var(--border-color)] bg-[var(--bg-secondary)]">
-        <div className="px-6 py-5 border-b border-[var(--border-color)]">
-          <Link
-            href="/admin"
-            className="inline-block"
-          >
+      <aside
+        className="hidden lg:flex w-64 h-screen sticky top-0 flex-col shrink-0 border-r bg-[var(--bg-primary)]"
+        style={{ borderColor: 'var(--border-hairline)' }}
+      >
+        <div
+          className="px-6 h-14 flex items-center justify-between border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <Link href="/admin" className="inline-flex items-center gap-2 shrink-0">
             <BrandLogo size="md" />
           </Link>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] mt-1">
-            Editorial Console
-          </p>
         </div>
 
-        <nav className="flex-1 p-3.5 space-y-1 overflow-y-auto">
+        <nav className="flex-1 px-3 py-5 space-y-0.5 overflow-y-auto" aria-label="Admin navigation">
+          <p className="px-3 mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            Console
+          </p>
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -85,62 +88,84 @@ export function AdminSidebar({ onSignOut }: AdminSidebarProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'admin-nav-item flex items-center gap-3 text-sm',
-                  active && 'active'
+                  'group relative flex items-center gap-3 px-3 min-h-[42px] rounded-full text-[13px] transition-colors whitespace-nowrap',
+                  active
+                    ? 'bg-[#E11D48]/[0.1] text-[var(--accent)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] font-medium'
                 )}
               >
-                <item.icon size={17} />
-                {item.label}
+                <item.icon size={16} className="shrink-0" strokeWidth={active ? 2.1 : 1.75} />
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-3.5 border-t border-[var(--border-color)]">
-          <button
-            onClick={onSignOut}
-            className="admin-nav-item flex items-center gap-3 text-sm w-full text-left text-red-600 dark:text-red-400 hover:bg-red-500/10"
+        <div
+          className="p-3 border-t space-y-1"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <Link
+            href="/"
+            className="flex items-center gap-3 px-3 min-h-[40px] rounded-full text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
           >
-            <LogOut size={17} />
+            <BookOpen size={15} className="shrink-0" />
+            View Public Site
+          </Link>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex items-center gap-3 px-3 min-h-[42px] rounded-full text-[13px] font-medium w-full text-left text-red-700 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+          >
+            <LogOut size={16} className="shrink-0" />
             Sign Out
           </button>
         </div>
       </aside>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Floating Pill Dock Navigation */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around border-t border-[var(--border-color)] bg-[var(--bg-secondary)]"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        aria-label="Mobile admin navigation"
+        className="lg:hidden fixed inset-x-0 z-50 px-3 bottom-[calc(0.65rem+env(safe-area-inset-bottom,0px))]"
       >
-        {mobileNavItems.map((item) => {
-          const active = isActive(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex flex-col items-center justify-center py-2.5 px-2 min-w-[48px] transition-colors"
-              style={{
-                color: active ? 'var(--accent)' : 'var(--text-muted)',
-              }}
-            >
-              <item.icon size={18} />
-              <span className="text-[10px] font-medium mt-0.5 leading-tight">{item.label}</span>
-            </Link>
-          );
-        })}
-        <button
-          onClick={() => setMoreOpen(!moreOpen)}
-          className="flex flex-col items-center justify-center py-2.5 px-2 min-w-[48px] transition-colors"
-          style={{
-            color: isMoreActive ? 'var(--accent)' : 'var(--text-muted)',
-          }}
-        >
-          {moreOpen ? <X size={18} /> : <MoreHorizontal size={18} />}
-          <span className="text-[10px] font-medium mt-0.5 leading-tight">{moreOpen ? 'Close' : 'More'}</span>
-        </button>
+        <div className="dock-glass max-w-[440px] mx-auto rounded-full px-1.5 py-1 flex items-center justify-between gap-0.5">
+          {mobileNavItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[46px] rounded-full px-1 transition-colors tactile-press',
+                  active
+                    ? 'text-[var(--accent)] font-semibold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] font-medium'
+                )}
+              >
+                <item.icon size={18} strokeWidth={active ? 2.2 : 1.75} />
+                <span className="text-[10px] leading-tight truncate max-w-full">{item.label}</span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMoreOpen(!moreOpen)}
+            aria-expanded={moreOpen}
+            aria-label={moreOpen ? 'Close more menu' : 'Open more menu'}
+            className={cn(
+              'relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[46px] rounded-full px-1 transition-colors tactile-press cursor-pointer',
+              isMoreActive || moreOpen
+                ? 'text-[var(--accent)] font-semibold'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] font-medium'
+            )}
+          >
+            {moreOpen ? <X size={18} /> : <MoreHorizontal size={18} />}
+            <span className="text-[10px] leading-tight">{moreOpen ? 'Close' : 'More'}</span>
+          </button>
+        </div>
       </nav>
 
-      {/* Mobile More Menu Overlay */}
+      {/* Mobile More Menu Sheet */}
       <AnimatePresence>
         {moreOpen && (
           <>
@@ -148,18 +173,22 @@ export function AdminSidebar({ onSignOut }: AdminSidebarProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="lg:hidden fixed inset-0 z-40 bg-black/50"
+              className="lg:hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px]"
               onClick={() => setMoreOpen(false)}
             />
             <motion.div
-              initial={{ y: 80, opacity: 0 }}
+              initial={{ y: 60, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 80, opacity: 0 }}
-              transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-              className="lg:hidden fixed bottom-16 left-3 right-3 z-50 rounded-xl overflow-hidden border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xl"
-              style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+              exit={{ y: 60, opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] left-3 right-3 z-50 rounded-2xl overflow-hidden border"
+              style={{
+                background: 'var(--bg-secondary)',
+                borderColor: 'var(--border-strong)',
+                boxShadow: 'var(--shadow-dock)',
+              }}
             >
-              <div className="p-3 space-y-1">
+              <div className="p-2.5 space-y-0.5">
                 {moreNavItems.map((item) => {
                   const active = isActive(item.href);
                   return (
@@ -168,22 +197,36 @@ export function AdminSidebar({ onSignOut }: AdminSidebarProps) {
                       href={item.href}
                       onClick={() => setMoreOpen(false)}
                       className={cn(
-                        'admin-nav-item flex items-center gap-3 text-sm',
-                        active && 'active'
+                        'flex items-center gap-3 px-4 min-h-[46px] rounded-xl text-sm transition-colors',
+                        active
+                          ? 'bg-[#E11D48]/[0.1] text-[var(--accent)] font-semibold'
+                          : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] font-medium'
                       )}
                     >
-                      <item.icon size={16} />
+                      <item.icon size={17} />
                       {item.label}
                     </Link>
                   );
                 })}
 
-                <div className="pt-2 border-t border-[var(--border-color)]">
-                  <button
-                    onClick={() => { setMoreOpen(false); onSignOut?.(); }}
-                    className="admin-nav-item flex items-center gap-3 text-sm w-full text-left text-red-600 dark:text-red-400 hover:bg-red-500/10"
+                <div
+                  className="mt-2 pt-2 border-t space-y-0.5"
+                  style={{ borderColor: 'var(--border-hairline)' }}
+                >
+                  <Link
+                    href="/"
+                    onClick={() => setMoreOpen(false)}
+                    className="flex items-center gap-3 px-4 min-h-[46px] rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
                   >
-                    <LogOut size={16} />
+                    <BookOpen size={17} />
+                    View Public Site
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => { setMoreOpen(false); onSignOut?.(); }}
+                    className="flex items-center gap-3 px-4 min-h-[46px] rounded-xl text-sm font-medium w-full text-left text-red-700 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                  >
+                    <LogOut size={17} />
                     Sign Out
                   </button>
                 </div>

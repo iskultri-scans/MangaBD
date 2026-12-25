@@ -65,10 +65,10 @@ export function FilterBar({
       <SearchInput value={search} onChange={onSearchChange} />
 
       <div className="flex flex-wrap items-center gap-3">
-        {/* Language Segmented Tabs */}
+        {/* Language Segmented Pills */}
         <div
-          className="inline-flex p-1 rounded-lg"
-          style={{ border: '1px solid var(--border-color)', background: 'var(--bg-secondary)' }}
+          className="inline-flex p-1 rounded-full"
+          style={{ border: '1px solid var(--border-hairline)', background: 'var(--bg-subtle)' }}
         >
           {languageTabs.map((tab) => {
             const active = language === tab.value;
@@ -78,7 +78,7 @@ export function FilterBar({
                 key={tab.value}
                 onClick={() => onLanguageChange(tab.value)}
                 className={cn(
-                  'px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors',
+                  'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer',
                   active
                     ? 'bg-[var(--accent)] text-white'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

@@ -21,7 +21,7 @@ export default function NotFound() {
           Error 404
         </p>
 
-        <h1 className="font-display text-5xl sm:text-7xl font-bold tracking-tight text-[var(--text-primary)] mb-4">
+        <h1 className="font-display ink-display-crimson text-5xl sm:text-7xl font-bold tracking-[-0.03em] mb-4">
           Page Not Found
         </h1>
 
@@ -30,12 +30,12 @@ export default function NotFound() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link href="/" className="btn-accent inline-flex items-center gap-2 text-sm">
+          <Link href="/" className="btn-accent inline-flex items-center gap-2 text-sm min-h-[44px]">
             <Home size={16} /> Back Home
           </Link>
           <Link
             href="/search"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+            className="btn-tactile-secondary inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm"
           >
             <Search size={16} />
             Search Manga

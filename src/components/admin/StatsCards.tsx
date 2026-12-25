@@ -30,19 +30,28 @@ const cards: {
 
 export function StatsCards({ stats }: StatsCardsProps) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-      {cards.map((card) => {
+    <div
+      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-y"
+      style={{ borderColor: 'var(--border-hairline)' }}
+    >
+      {cards.map((card, i) => {
         const Icon = card.icon;
         return (
           <div
             key={card.key}
-            className="rounded-xl p-4 border border-[var(--border-color)] bg-[var(--bg-secondary)]"
+            className={`py-5 px-3 sm:px-5 border-[var(--border-hairline)] ${
+              i % 2 === 1 ? 'border-l sm:border-l' : 'sm:border-l sm:first:border-l-0'
+            } ${i >= 2 ? 'border-t sm:border-t' : ''} ${i >= 3 ? 'lg:border-t-0' : ''} ${
+              i === 2 ? 'lg:border-t-0' : ''
+            } ${i === 0 ? 'lg:pl-0' : ''}`}
           >
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-xs text-[var(--text-muted)] font-medium">{card.label}</span>
-              <Icon size={16} className={card.color} />
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <span className="text-xs text-[var(--text-muted)] font-medium truncate">
+                {card.label}
+              </span>
+              <Icon size={15} className={`${card.color} shrink-0`} />
             </div>
-            <p className="font-mono-num text-2xl font-bold text-[var(--text-primary)]">
+            <p className="font-mono-num text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
               {stats[card.key]}
             </p>
           </div>

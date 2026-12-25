@@ -11,17 +11,17 @@ const typeConfig = {
   announcement: {
     icon: Megaphone,
     label: 'Announcement',
-    badgeClass: 'text-[var(--accent)] bg-[var(--accent-glow)] border-[var(--border-color)]',
+    badgeClass: 'text-[var(--accent)] bg-[#E11D48]/[0.08] border-[#E11D48]/25',
   },
   upcoming: {
     icon: Calendar,
     label: 'Upcoming',
-    badgeClass: 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+    badgeClass: 'text-amber-800 dark:text-amber-300 bg-amber-500/[0.1] border-amber-600/25 dark:border-amber-500/25',
   },
   update: {
     icon: Zap,
     label: 'Release',
-    badgeClass: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    badgeClass: 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/[0.1] border-emerald-600/25 dark:border-emerald-500/25',
   },
 };
 
@@ -57,26 +57,27 @@ export default function BlogPage() {
 
   return (
     <PublicLayout genres={genreSlugs}>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
         {/* Header */}
         <motion.header
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="pb-6 mb-6 border-b border-[var(--border-color)]"
+          className="pb-6 mb-7 border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)] mb-1.5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--accent)] mb-2">
             Journal &amp; Dispatches
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-display ink-display-crimson text-3xl sm:text-5xl font-bold tracking-[-0.03em]">
             News &amp; Blog
           </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1.5">
+          <p className="text-sm text-[var(--text-secondary)] mt-2">
             Platform dispatches, release schedules, and editorial announcements.
           </p>
         </motion.header>
 
         {/* Filter Tabs */}
-        <div className="flex gap-2 mb-6 overflow-x-auto no-scrollbar">
+        <div className="flex gap-2 mb-7 overflow-x-auto no-scrollbar pb-1">
           {[
             { value: 'all', label: 'All Dispatches' },
             { value: 'update', label: 'Releases' },
@@ -88,10 +89,10 @@ export default function BlogPage() {
               <button
                 key={tab.value}
                 onClick={() => setFilter(tab.value)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors border ${
+                className={`px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer ${
                   active
                     ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                    : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-color)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                    : 'bg-transparent text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {tab.label}
@@ -108,15 +109,21 @@ export default function BlogPage() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-center py-16 px-6">
-            <Megaphone size={36} className="mx-auto text-[var(--text-muted)] mb-3" strokeWidth={1.6} />
-            <h3 className="font-display text-xl font-bold text-[var(--text-primary)] mb-1">
+          <div
+            className="border-y text-center py-16 px-6"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <Megaphone size={34} className="mx-auto text-[var(--text-muted)] mb-3" strokeWidth={1.6} />
+            <h3 className="font-display ink-display-crimson text-xl font-bold mb-1">
               No Dispatches Found
             </h3>
             <p className="text-sm text-[var(--text-muted)]">No editorial updates yet. Check back soon.</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div
+            className="border-y divide-y divide-[var(--border-hairline)]"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
             {filtered.map((post, index) => {
               const config = typeConfig[post.type] || typeConfig.announcement;
               const IconComp = config.icon;
@@ -127,14 +134,17 @@ export default function BlogPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.04 }}
                 >
-                  <Link href={`/blog/${post.id}`} className="block group">
-                    <article className="rounded-xl overflow-hidden border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--border-strong)] transition-colors">
+                  <Link href={`/blog/${post.id}`} className="block group py-6 sm:py-8">
+                    <article className="flex flex-col sm:flex-row gap-5 sm:gap-7">
                       {post.coverImage && (
-                        <div className="relative h-48 sm:h-56 overflow-hidden border-b border-[var(--border-color)] bg-[var(--bg-subtle)]">
+                        <div
+                          className="relative w-full sm:w-56 h-48 sm:h-36 shrink-0 rounded-xl overflow-hidden border bg-[var(--bg-subtle)]"
+                          style={{ borderColor: 'var(--border-hairline)' }}
+                        >
                           <img
                             src={post.coverImage}
                             alt={post.title}
-                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                             onError={(e) => {
                               (e.target as HTMLImageElement).style.display = 'none';
                             }}
@@ -142,16 +152,16 @@ export default function BlogPage() {
                         </div>
                       )}
 
-                      <div className="p-5 sm:p-6">
-                        <div className="flex items-center gap-3 mb-3">
+                      <div className="flex-1 min-w-0 flex flex-col justify-center">
+                        <div className="flex flex-wrap items-center gap-3 mb-2.5">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold uppercase tracking-wider ${config.badgeClass}`}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-semibold uppercase tracking-wider ${config.badgeClass}`}
                           >
-                            <IconComp size={12} />
+                            <IconComp size={11} />
                             {config.label}
                           </span>
                           {post.createdAt && (
-                            <span className="font-mono-num text-xs text-[var(--text-muted)] flex items-center gap-1.5">
+                            <span className="font-mono-num tabular-nums text-xs text-[var(--text-muted)] flex items-center gap-1.5">
                               <Clock size={12} />
                               {new Date(post.createdAt.seconds * 1000).toLocaleDateString('en-US', {
                                 year: 'numeric',
@@ -163,14 +173,14 @@ export default function BlogPage() {
                           )}
                         </div>
 
-                        <h2 className="font-display text-xl font-bold tracking-tight text-[var(--text-primary)] mb-1 group-hover:text-[var(--accent)] transition-colors">
+                        <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] mb-1 group-hover:text-[var(--accent)] transition-colors">
                           {post.title || post.titleBn}
                         </h2>
                         {post.titleBn && post.title && (
                           <p className="text-sm text-[var(--text-muted)] mb-2">{post.titleBn}</p>
                         )}
 
-                        <p className="text-sm text-[var(--text-secondary)] line-clamp-2 mb-4 leading-relaxed">
+                        <p className="text-sm text-[var(--text-secondary)] line-clamp-2 mb-3.5 leading-relaxed">
                           {post.content || post.contentBn}
                         </p>
 

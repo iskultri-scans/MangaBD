@@ -32,16 +32,16 @@ export function WelcomeSection() {
           Explore trending series across English and Bengali editions, organize personal bookmarks, and stay updated with real-time Telegram alerts.
         </p>
 
-        {/* Inline Catalog Search */}
+        {/* Tactile Frosted Catalog Search */}
         <form onSubmit={handleSearch} className="mb-5">
           <div
-            className="flex items-center rounded-lg overflow-hidden p-1 transition-colors focus-within:border-[var(--accent)]"
+            className="flex items-center rounded-full overflow-hidden p-1.5 tactile-surface transition-colors focus-within:border-[var(--border-strong)]"
             style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-color)',
+              background: 'var(--bg-card)',
+              borderColor: 'var(--border-hairline)',
             }}
           >
-            <Search size={16} className="ml-3 text-[var(--text-muted)] shrink-0" />
+            <Search size={16} className="ml-2.5 text-[var(--text-muted)] shrink-0" />
             <input
               type="text"
               value={searchQuery}
@@ -51,7 +51,7 @@ export function WelcomeSection() {
             />
             <button
               type="submit"
-              className="btn-accent text-xs sm:text-sm px-4 py-2 min-h-[40px] flex items-center gap-1.5 shrink-0"
+              className="btn-accent tactile-sheen text-xs sm:text-sm px-4 py-2 min-h-[42px] flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <span>Search</span>
               <ArrowRight size={14} />
@@ -59,11 +59,11 @@ export function WelcomeSection() {
           </div>
         </form>
 
-        {/* Primary & Secondary Actions */}
+        {/* Raised Primary & Tactile Secondary Actions */}
         <div className="flex flex-wrap items-center gap-3 mb-6">
           <Link
             href="/browse"
-            className="btn-accent inline-flex items-center gap-2 text-sm min-h-[44px]"
+            className="btn-accent tactile-sheen inline-flex items-center gap-2 text-sm min-h-[44px]"
           >
             <BookOpen size={15} />
             Browse Catalog
@@ -72,11 +72,7 @@ export function WelcomeSection() {
             href={SITE_CONFIG.social.telegram}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
-            style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-color)',
-            }}
+            className="btn-tactile-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm"
           >
             <Send size={15} className="text-[var(--accent)]" />
             Telegram Alerts

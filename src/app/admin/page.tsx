@@ -55,20 +55,23 @@ export default function AdminDashboard() {
               type="button"
               onClick={handlePublishDemo}
               disabled={seeding}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors cursor-pointer disabled:opacity-50"
+              className="btn-tactile-secondary min-h-[42px] inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
             >
               <Database size={15} className="text-[var(--accent)]" />
               {seeding ? 'Publishing...' : 'Publish Demo Posts'}
             </button>
-            <Link href="/admin/manga/add" className="btn-accent inline-flex items-center gap-2 text-sm">
-              <PlusCircle size={15} /> Add Manga
-            </Link>
             <Link
               href="/admin/genres"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+              className="btn-tactile-secondary min-h-[42px] inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm"
             >
               <Tags size={15} />
               Genres
+            </Link>
+            <Link
+              href="/admin/manga/add"
+              className="btn-accent min-h-[42px] inline-flex items-center gap-2 text-xs sm:text-sm"
+            >
+              <PlusCircle size={15} /> Add Manga
             </Link>
           </div>
         }
@@ -77,10 +80,18 @@ export default function AdminDashboard() {
       <StatsCards stats={stats} />
 
       {/* Recent Manga */}
-      <div className="mt-8">
-        <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] mb-4">
-          Recent Series
-        </h2>
+      <div className="mt-10">
+        <div className="flex items-end justify-between gap-4 mb-4">
+          <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+            Recent Series
+          </h2>
+          <Link
+            href="/admin/manga"
+            className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors"
+          >
+            View all →
+          </Link>
+        </div>
         {loading ? (
           <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -88,41 +99,58 @@ export default function AdminDashboard() {
             ))}
           </div>
         ) : stats.recent.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-6">
-            <p className="text-sm text-[var(--text-secondary)] mb-3">
+          <div
+            className="border-y py-8"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <p className="text-sm text-[var(--text-secondary)] mb-4 max-w-xl">
               No series have been saved to Firestore yet. The public site is currently displaying built-in demo posts.
             </p>
             <button
               type="button"
               onClick={handlePublishDemo}
               disabled={seeding}
-              className="btn-accent inline-flex items-center gap-2 text-xs cursor-pointer"
+              className="btn-accent min-h-[44px] inline-flex items-center gap-2 text-xs cursor-pointer"
             >
               <Database size={14} />
               {seeding ? 'Publishing to Firestore...' : 'Publish Demo Posts to Firestore'}
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+          <div
+            className="overflow-x-auto border-y"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[var(--border-color)] bg-[var(--bg-subtle)]">
-                  <th className="text-left py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Title</th>
-                  <th className="text-left py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Status</th>
-                  <th className="text-left py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Date</th>
+                <tr className="border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+                  <th className="text-left py-3 px-2 sm:px-3 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Title</th>
+                  <th className="text-left py-3 px-2 sm:px-3 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Status</th>
+                  <th className="text-right py-3 px-2 sm:px-3 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Date</th>
                 </tr>
               </thead>
               <tbody>
                 {stats.recent.map((m) => (
-                  <tr key={m.id} className="border-b last:border-0 border-[var(--border-color)] hover:bg-[var(--bg-subtle)] transition-colors">
-                    <td className="py-3 px-4 font-medium text-[var(--text-primary)]">
+                  <tr
+                    key={m.id}
+                    className="border-b last:border-0 hover:bg-[var(--bg-subtle)] transition-colors"
+                    style={{ borderColor: 'var(--border-hairline)' }}
+                  >
+                    <td className="py-3.5 px-2 sm:px-3 font-medium text-[var(--text-primary)]">
                       <Link href={`/admin/manga/edit/${m.id}`} className="hover:text-[var(--accent)] transition-colors">
                         {m.title}
                       </Link>
                     </td>
-                    <td className="py-3 px-4 text-[var(--text-secondary)] capitalize">{m.status}</td>
-                    <td className="py-3 px-4 font-mono-num text-xs text-[var(--text-muted)]">
-                      {m.createdAt ? new Date(m.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}
+                    <td className="py-3.5 px-2 sm:px-3 text-[var(--text-secondary)] capitalize">{m.status}</td>
+                    <td className="py-3.5 px-2 sm:px-3 text-right font-mono-num tabular-nums text-xs text-[var(--text-muted)] whitespace-nowrap">
+                      {m.createdAt
+                        ? new Date(m.createdAt.seconds * 1000).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                            timeZone: 'UTC',
+                          })
+                        : 'N/A'}
                     </td>
                   </tr>
                 ))}

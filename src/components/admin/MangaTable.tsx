@@ -38,23 +38,30 @@ export function MangaTable({ manga, onDelete, loading = false }: MangaTableProps
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-[var(--border-color)] bg-[var(--bg-subtle)]">
-            <th className="text-left py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Cover</th>
-            <th className="text-left py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Title</th>
-            <th className="text-left py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Language</th>
-            <th className="text-left py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Status</th>
-            <th className="text-left py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Rating</th>
-            <th className="text-right py-3 px-4 text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Actions</th>
+          <tr
+            className="border-b"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <th className="text-left py-3 px-3 sm:px-4 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Cover</th>
+            <th className="text-left py-3 px-3 sm:px-4 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Title</th>
+            <th className="text-left py-3 px-3 sm:px-4 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Language</th>
+            <th className="text-left py-3 px-3 sm:px-4 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Status</th>
+            <th className="text-left py-3 px-3 sm:px-4 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Rating</th>
+            <th className="text-right py-3 px-3 sm:px-4 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-medium">Actions</th>
           </tr>
         </thead>
         <tbody>
           {manga.map((m) => (
             <tr
               key={m.id}
-              className="border-b last:border-0 border-[var(--border-color)] hover:bg-[var(--bg-subtle)] transition-colors"
+              className="border-b last:border-0 hover:bg-[var(--bg-subtle)] transition-colors"
+              style={{ borderColor: 'var(--border-hairline)' }}
             >
-              <td className="py-2.5 px-4">
-                <div className="relative w-10 h-14 rounded overflow-hidden border border-[var(--border-color)] bg-[var(--bg-subtle)]">
+              <td className="py-3 px-3 sm:px-4">
+                <div
+                  className="relative w-10 h-14 rounded-md overflow-hidden border bg-[var(--bg-subtle)]"
+                  style={{ borderColor: 'var(--border-hairline)' }}
+                >
                   <Image
                     src={m.coverImage || FALLBACK_COVER_ASSET.src}
                     alt={m.title}
@@ -64,28 +71,36 @@ export function MangaTable({ manga, onDelete, loading = false }: MangaTableProps
                   />
                 </div>
               </td>
-              <td className="py-2.5 px-4 text-[var(--text-primary)] font-medium">{m.title}</td>
-              <td className="py-2.5 px-4">
+              <td className="py-3 px-3 sm:px-4">
+                <Link
+                  href={`/admin/manga/edit/${m.id}`}
+                  className="text-[var(--text-primary)] font-medium hover:text-[var(--accent)] transition-colors line-clamp-1"
+                >
+                  {m.title}
+                </Link>
+              </td>
+              <td className="py-3 px-3 sm:px-4">
                 <Badge variant={m.language === 'en' ? 'en' : 'bn'}>{m.language.toUpperCase()}</Badge>
               </td>
-              <td className="py-2.5 px-4">
-                <Badge variant="status">{m.status}</Badge>
+              <td className="py-3 px-3 sm:px-4">
+                <Badge variant="status" className="capitalize">{m.status}</Badge>
               </td>
-              <td className="py-2.5 px-4 font-mono-num text-[var(--text-primary)]">
+              <td className="py-3 px-3 sm:px-4 font-mono-num tabular-nums text-[var(--text-primary)]">
                 {m.rating.toFixed(1)}
               </td>
-              <td className="py-2.5 px-4">
-                <div className="flex items-center justify-end gap-1.5">
+              <td className="py-3 px-3 sm:px-4">
+                <div className="flex items-center justify-end gap-1">
                   <Link
                     href={`/admin/manga/edit/${m.id}`}
-                    className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
                     aria-label={`Edit ${m.title}`}
                   >
                     <Edit size={15} />
                   </Link>
                   <button
+                    type="button"
                     onClick={() => onDelete(m)}
-                    className="p-2 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                     aria-label={`Delete ${m.title}`}
                   >
                     <Trash2 size={15} />

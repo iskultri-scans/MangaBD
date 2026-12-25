@@ -49,20 +49,20 @@ export default function AdminGenresPage() {
       <AdminHeader title="Genre Manager" subtitle={`${genres.length} genres indexed`} />
 
       {loading ? (
-        <div className="space-y-2">
+        <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="skeleton h-12 rounded-lg" />
+            <div key={i} className="py-3">
+              <div className="skeleton h-10 rounded-full" />
+            </div>
           ))}
         </div>
       ) : (
-        <div className="rounded-xl p-5 sm:p-6 border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-          <GenreManager
-            genres={genres}
-            onAdd={handleAdd}
-            onUpdate={handleUpdate}
-            onDelete={handleDelete}
-          />
-        </div>
+        <GenreManager
+          genres={genres}
+          onAdd={handleAdd}
+          onUpdate={handleUpdate}
+          onDelete={handleDelete}
+        />
       )}
     </div>
   );

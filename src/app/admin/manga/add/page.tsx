@@ -143,20 +143,20 @@ function AddMangaContent() {
     <div>
       <AdminHeader title="Add Manga" subtitle="Add a new series to the MangaBD catalog" />
 
-      <div className="mb-5 max-w-2xl">
-        <label className="flex items-center gap-3 p-3.5 rounded-xl cursor-pointer text-xs sm:text-sm border border-sky-500/25 bg-sky-500/10">
+      <div className="mb-6 max-w-2xl">
+        <label className="flex items-start sm:items-center gap-3 min-h-[48px] p-4 rounded-xl cursor-pointer text-xs sm:text-sm border border-sky-600/25 dark:border-sky-500/30 bg-sky-500/[0.08]">
           <input
             type="checkbox"
             checked={broadcastTelegram}
             disabled={!telegramConfigured}
             onChange={(e) => setBroadcastTelegram(e.target.checked)}
-            className="w-4 h-4 rounded accent-[#0088cc] disabled:opacity-40"
+            className="w-[18px] h-[18px] mt-0.5 sm:mt-0 rounded accent-[#0088cc] disabled:opacity-40 shrink-0"
           />
-          <Send size={15} className="text-sky-500 flex-shrink-0" />
-          <span className="text-[var(--text-primary)] font-medium">
+          <Send size={15} className="text-sky-600 dark:text-sky-400 flex-shrink-0 mt-0.5 sm:mt-0" />
+          <span className="text-[var(--text-primary)] font-medium leading-snug">
             Also broadcast new series to Telegram Channel
             {!telegramConfigured && (
-              <span className="text-xs text-[var(--text-muted)] font-normal block mt-0.5">
+              <span className="text-xs text-[var(--text-secondary)] font-normal block mt-0.5">
                 Configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID on the server to enable automatic channel posts.
               </span>
             )}

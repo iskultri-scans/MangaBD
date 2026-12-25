@@ -105,16 +105,19 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
 
       {/* Drawer Panel */}
       <aside
-        className="fixed top-0 left-0 bottom-0 w-[86vw] max-w-xs flex flex-col shadow-2xl"
+        className="fixed top-0 left-0 bottom-0 w-[86vw] max-w-xs flex flex-col"
         style={{
-          background: 'var(--bg-secondary)',
-          borderRight: '1px solid var(--border-strong)',
+          background: 'var(--glass-bg)',
+          backdropFilter: 'blur(24px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(140%)',
+          borderRight: '1px solid var(--border-hairline)',
+          boxShadow: 'var(--shadow-dock)',
         }}
       >
         {/* Drawer Header */}
         <div
           className="flex items-center justify-between px-4 h-14 border-b shrink-0"
-          style={{ borderColor: 'var(--border-color)' }}
+          style={{ borderColor: 'var(--border-hairline)' }}
         >
           <Link
             href="/"
@@ -126,7 +129,7 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
             aria-label="Close navigation menu"
           >
             <X size={20} />
@@ -136,12 +139,12 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
         {/* Drawer Body */}
         <nav className="flex-1 p-4 space-y-4 overflow-y-auto no-scrollbar">
           {/* Quick Search inside Drawer */}
-          <form onSubmit={handleSearch} className="flex items-center gap-1.5">
+          <form onSubmit={handleSearch} className="flex items-center gap-2">
             <div
-              className="flex-1 flex items-center gap-2 px-3 rounded-lg min-h-[42px]"
+              className="flex-1 flex items-center gap-2 px-3.5 rounded-full min-h-[44px]"
               style={{
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-color)',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--border-hairline)',
               }}
             >
               <Search size={15} className="text-[var(--text-muted)] shrink-0" />
@@ -155,7 +158,7 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
             </div>
             <button
               type="submit"
-              className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer shrink-0"
               aria-label="Submit search"
             >
               <ArrowRight size={15} />
@@ -163,7 +166,7 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
           </form>
 
           {/* Primary Menu Links */}
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {menuItems.map((item) => {
               const active = isActive(item.href);
               return (
@@ -171,18 +174,18 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
                   key={item.href}
                   href={item.href}
                   onClick={onClose}
-                  className="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-medium transition-colors"
-                  style={{
-                    background: active ? 'var(--accent-glow)' : 'transparent',
-                    color: active ? 'var(--accent)' : 'var(--text-secondary)',
-                  }}
+                  className={`flex items-center gap-3 px-3.5 min-h-[44px] rounded-full text-sm transition-colors ${
+                    active
+                      ? 'bg-[#E11D48]/[0.1] text-[var(--accent)] font-semibold'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] font-medium'
+                  }`}
                 >
                   <span className={active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}>
                     {item.icon}
                   </span>
                   <span>{item.label}</span>
                   {item.badge !== null && (
-                    <span className="ml-auto font-mono-num text-xs font-semibold text-[var(--accent)]">
+                    <span className="ml-auto font-mono-num tabular-nums text-xs font-semibold text-[var(--accent)]">
                       {item.badge}
                     </span>
                   )}
@@ -192,19 +195,15 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
           </div>
 
           {/* Quick Controls: Theme & Reading Filter */}
-          <div className="pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
-            <span className="block px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+          <div className="pt-4 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+            <span className="block px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)] mb-2.5">
               Preferences
             </span>
             <div className={`grid gap-2 ${SITE_CONFIG.features.adultModeEnabled ? 'grid-cols-2' : 'grid-cols-1'}`}>
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-lg text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
-                style={{
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-color)',
-                }}
+                className="flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-full text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] border border-[var(--border-hairline)] transition-colors cursor-pointer"
               >
                 {theme === 'dark' ? <Moon size={14} className="text-[var(--accent)]" /> : <Sun size={14} className="text-amber-500" />}
                 <span>{theme === 'dark' ? 'Dark Ink' : 'Light Paper'}</span>
@@ -214,12 +213,11 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
                 <button
                   type="button"
                   onClick={toggleMode}
-                  className="flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                  style={{
-                    background: isFamily ? 'var(--bg-primary)' : 'var(--accent-glow)',
-                    border: `1px solid ${isFamily ? 'var(--border-color)' : 'var(--accent)'}`,
-                    color: isFamily ? 'var(--text-primary)' : 'var(--accent)',
-                  }}
+                  className={`flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    isFamily
+                      ? 'border-[var(--border-hairline)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                      : 'border-[#E11D48]/40 bg-[#E11D48]/[0.1] text-[var(--accent)]'
+                  }`}
                 >
                   {isFamily ? <EyeOff size={14} /> : <Eye size={14} />}
                   <span>{isFamily ? 'Family Safe' : '18+ Mode'}</span>
@@ -229,9 +227,9 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
           </div>
 
           {/* Genres Grid */}
-          <div className="pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
-            <div className="flex items-center justify-between px-1 mb-2">
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          <div className="pt-4 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+            <div className="flex items-center justify-between px-1 mb-2.5">
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 <Tag size={12} /> Genres
               </span>
               <Link
@@ -242,17 +240,13 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
                 View all
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto no-scrollbar">
+            <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto no-scrollbar">
               {genres.map((genre) => (
                 <Link
                   key={genre.slug}
                   href={`/genre/${genre.slug}`}
                   onClick={onClose}
-                  className="px-2.5 min-h-[40px] flex items-center rounded-md text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors truncate"
-                  style={{
-                    background: 'var(--bg-primary)',
-                    border: '1px solid var(--border-color)',
-                  }}
+                  className="px-3.5 min-h-[36px] inline-flex items-center rounded-full text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] border border-[var(--border-hairline)] transition-colors whitespace-nowrap"
                 >
                   {genre.name}
                 </Link>
@@ -261,8 +255,8 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
           </div>
 
           {/* Community Channels */}
-          <div className="pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
-            <span className="block px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+          <div className="pt-4 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+            <span className="block px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)] mb-2.5">
               Channels
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -271,7 +265,7 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onClose}
-                className="flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors"
+                className="btn-accent flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-xs font-semibold"
               >
                 <Send size={14} />
                 Telegram
@@ -281,8 +275,7 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onClose}
-                className="flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg text-xs font-semibold text-[var(--text-primary)] transition-colors"
-                style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}
+                className="btn-tactile-secondary flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-xs font-semibold"
               >
                 <Facebook size={14} />
                 Facebook
@@ -292,18 +285,18 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
 
           {/* Signed-in Telegram Linking Card */}
           {user && (
-            <div className="pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
+            <div className="pt-4 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
               <TelegramConnectCard />
             </div>
           )}
 
           {/* Admin Console (if admin) */}
           {user && isAdmin && (
-            <div className="pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
+            <div className="pt-4 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
               <Link
                 href="/admin"
                 onClick={onClose}
-                className="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-glow)] transition-colors"
+                className="flex items-center gap-3 px-3.5 min-h-[44px] rounded-full text-sm font-semibold text-[var(--accent)] hover:bg-[#E11D48]/[0.1] transition-colors"
               >
                 <Shield size={18} />
                 Admin Console
@@ -314,8 +307,8 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
 
         {/* Footer Account Strip */}
         <div
-          className="px-4 py-3 border-t shrink-0"
-          style={{ borderColor: 'var(--border-color)', background: 'var(--bg-primary)' }}
+          className="px-4 py-3.5 border-t shrink-0"
+          style={{ borderColor: 'var(--border-hairline)' }}
         >
           {user ? (
             <div className="flex items-center justify-between gap-2">
@@ -331,7 +324,7 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
                   await signOut();
                   onClose();
                 }}
-                className="px-3 min-h-[40px] rounded-lg text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-glow)] flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="px-3.5 min-h-[40px] rounded-full text-xs font-semibold text-[var(--accent)] hover:bg-[#E11D48]/[0.1] flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <LogOut size={14} />
                 Sign Out
@@ -341,7 +334,7 @@ export function MobileMenu({ isOpen, onClose, genres }: MobileMenuProps) {
             <Link
               href="/login"
               onClick={onClose}
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors"
+              className="btn-accent w-full flex items-center justify-center gap-2 min-h-[44px] text-xs font-semibold"
             >
               <LogIn size={15} />
               Sign In / Create Account

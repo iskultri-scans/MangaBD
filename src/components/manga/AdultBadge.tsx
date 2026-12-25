@@ -21,12 +21,7 @@ export function AdultBadge({ size = 'sm', variant = 'badge', showIcon = true }: 
   if (variant === 'banner') {
     return (
       <span
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold"
-        style={{
-          background: 'var(--accent-glow)',
-          border: '1px solid var(--accent)',
-          color: 'var(--accent)',
-        }}
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-[#E11D48]/35 bg-[#E11D48]/[0.1] text-[var(--accent)]"
       >
         {showIcon && <ShieldAlert size={13} />}
         <span>18+ Mature</span>
@@ -36,12 +31,7 @@ export function AdultBadge({ size = 'sm', variant = 'badge', showIcon = true }: 
 
   return (
     <span
-      className={`inline-flex items-center font-semibold rounded-md ${sizeClasses[size]}`}
-      style={{
-        background: 'var(--accent-glow)',
-        border: '1px solid var(--accent)',
-        color: 'var(--accent)',
-      }}
+      className={`inline-flex items-center font-semibold rounded-full border border-[#E11D48]/35 bg-[#E11D48]/[0.1] text-[var(--accent)] ${sizeClasses[size]}`}
       title="18+ Adult Content"
     >
       {showIcon && <ShieldAlert size={iconSize[size]} />}
