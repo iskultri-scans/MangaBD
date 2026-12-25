@@ -27,6 +27,7 @@ import {
   type ReaderWidthMode,
 } from '@/components/reader/ReaderSettingsSheet';
 import { ChapterJumpSheet } from '@/components/reader/ChapterJumpSheet';
+import { ChapterEndCap } from '@/components/reader/ChapterEndCap';
 import { ChapterReviewSection } from '@/components/reader/ChapterReviewSection';
 
 interface ReaderPageProps {
@@ -673,10 +674,18 @@ export default function ChapterReaderPage() {
           </div>
         )}
 
+        {/* Dynamic Inline SVG Chapter End Cap */}
+        {pages.length > 0 && (
+          <ChapterEndCap
+            chapterNumber={activeChapter.chapterNumber}
+            hasNextChapter={Boolean(nextChapter)}
+          />
+        )}
+
         {/* End-of-Chapter High-Contrast Next Chapter CTA & Quick Nav */}
         <section
           data-reader-chrome="true"
-          className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-4"
+          className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-2 pb-4"
         >
           <div className="border-y border-white/[0.08] py-8 sm:py-10 text-center space-y-5">
             <div>
