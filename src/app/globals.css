@@ -658,3 +658,130 @@ body {
     animation: none;
   }
 }
+
+/* ─── Global Kinetic "MangaBD" Loader ──────────────── */
+@keyframes mangabd-ink-rise {
+  0% {
+    opacity: 0.25;
+    transform: translateY(12px) scale(0.92);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.04);
+  }
+  34%, 72% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  90%, 100% {
+    opacity: 0.35;
+    transform: translateY(4px) scale(0.96);
+  }
+}
+
+@keyframes mangabd-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes mangabd-progress-sweep {
+  0% {
+    transform: translateX(-110%);
+    width: 32%;
+  }
+  50% {
+    width: 48%;
+  }
+  100% {
+    transform: translateX(320%);
+    width: 28%;
+  }
+}
+
+@keyframes mangabd-mark-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+
+.mangabd-loader-letter {
+  display: inline-block;
+  will-change: transform, opacity;
+  animation: mangabd-ink-rise 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.mangabd-loader-wordmark {
+  position: relative;
+  overflow: hidden;
+  padding: 0.35rem 0.2rem;
+}
+
+.mangabd-loader-wordmark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: mangabd-shimmer-sweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+html.light .mangabd-loader-wordmark::after,
+[data-theme='light'] .mangabd-loader-wordmark::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(225, 29, 72, 0.16) 50%,
+    transparent 100%
+  );
+}
+
+.mangabd-loader-progress-beam {
+  animation: mangabd-progress-sweep 1.85s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.mangabd-loader-mark-ring {
+  animation: mangabd-mark-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mangabd-loader-letter,
+  .mangabd-loader-mark-ring {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .mangabd-loader-wordmark::after {
+    display: none !important;
+    animation: none !important;
+  }
+  .mangabd-loader-progress-beam {
+    animation: none !important;
+    width: 100% !important;
+    transform: none !important;
+    opacity: 0.55;
+  }
+}
+
