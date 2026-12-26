@@ -1,12 +1,32 @@
 // Server-side Telegram Bot API helper — never import this in client components.
+import { SITE_URL, absoluteUrl } from './site-url';
+
+export interface TelegramInlineButton {
+  text: string;
+  url: string;
+}
 
 export interface TelegramBroadcastPayload {
   title: string;
-  message: string;
+  message?: string;
   url?: string;
   coverImage?: string;
   tag?: string;
   buttonLabel?: string;
+  cardType?: 'chapter' | 'manga' | 'announcement';
+  seriesTitle?: string;
+  titleBn?: string;
+  chapterNumber?: number | string;
+  chapterTitle?: string;
+  pageCount?: number;
+  genres?: string[];
+  status?: string;
+  language?: string;
+  synopsis?: string;
+  slug?: string;
+  readUrl?: string;
+  seriesUrl?: string;
+  buttons?: TelegramInlineButton[][];
 }
 
 export interface TelegramBroadcastResult {
@@ -147,29 +167,274 @@ function isPublicHttpsUrl(value: string | undefined): value is string {
   }
 }
 
-export function formatTelegramHtml(payload: TelegramBroadcastPayload): string {
-  const parts: string[] = [];
+export function toPublicTelegramUrl(raw: string | undefined): string | undefined {
+  if (!raw || !raw.trim()) return undefined;
+  const trimmed = raw.trim();
+  if (/^(javascript|data|blob):/i.test(trimmed)) return undefined;
 
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : absoluteUrl(trimmed);
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+      if (!isPublicHttpsUrl(SITE_URL)) return undefined;
+      return absoluteUrl(`${parsed.pathname}${parsed.search}${parsed.hash}`);
+    }
+    if (parsed.protocol !== 'https:') return undefined;
+    return parsed.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+function toSafeHashtag(input: string | undefined): string | null {
+  if (!input) return null;
+  const cleaned = input
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, '')
+    .slice(0, 24);
+  if (!cleaned || cleaned.length < 2) return null;
+  return `#${cleaned}`;
+}
+
+function buildHashtags(seriesTitle?: string, genres?: string[]): string {
+  const tags: string[] = ['#MangaBD'];
+  const seen = new Set<string>(['#mangabd']);
+
+  const add = (raw?: string) => {
+    const tag = toSafeHashtag(raw);
+    if (!tag) return;
+    const key = tag.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    tags.push(tag);
+  };
+
+  add(seriesTitle);
+  for (const genre of (genres || []).slice(0, 3)) {
+    add(genre);
+  }
+
+  return tags.join(' ');
+}
+
+function truncatePlainText(text: string, maxChars: number): string {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (maxChars <= 0) return '';
+  if (normalized.length <= maxChars) return normalized;
+  const slice = normalized.slice(0, Math.max(0, maxChars - 1)).trimEnd();
+  const lastSpace = slice.lastIndexOf(' ');
+  const trimmed = lastSpace > Math.floor(maxChars * 0.55) ? slice.slice(0, lastSpace) : slice;
+  return `${trimmed.replace(/[,.;:!?-]+$/, '')}…`;
+}
+
+function formatStatusLabel(status?: string): string | null {
+  if (!status?.trim()) return null;
+  const s = status.trim().toLowerCase();
+  if (s === 'ongoing') return 'চলমান (Ongoing)';
+  if (s === 'completed') return 'সমাপ্ত (Completed)';
+  if (s === 'hiatus') return 'বিরতি (Hiatus)';
+  return status.trim();
+}
+
+function formatLanguageLabel(language?: string): string | null {
+  if (!language?.trim()) return null;
+  const l = language.trim().toLowerCase();
+  if (l === 'bn') return 'বাংলা';
+  if (l === 'en') return 'English';
+  return language.trim().toUpperCase();
+}
+
+function buildCardHtml(
+  payload: TelegramBroadcastPayload,
+  teaserLimit: number
+): string {
+  const cardType = payload.cardType ?? 'announcement';
+  const genres = (payload.genres || [])
+    .map((g) => g.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+  const seriesTitle = (payload.seriesTitle || payload.title).trim();
+  const titleBn = payload.titleBn?.trim();
+  const publicFallbackUrl =
+    toPublicTelegramUrl(payload.readUrl) ||
+    toPublicTelegramUrl(payload.seriesUrl) ||
+    toPublicTelegramUrl(payload.url);
+
+  if (cardType === 'chapter') {
+    const header = '🔥 <b>নতুন চ্যাপ্টার রিলিজ!</b>';
+    const titleLines = [`<b>${escapeTelegramHtml(seriesTitle)}</b>`];
+    if (titleBn && titleBn.toLowerCase() !== seriesTitle.toLowerCase()) {
+      titleLines.push(escapeTelegramHtml(titleBn));
+    }
+
+    const quoteLines: string[] = [];
+    const chNum =
+      payload.chapterNumber !== undefined && String(payload.chapterNumber).trim() !== ''
+        ? String(payload.chapterNumber).trim()
+        : null;
+    const chTitle = payload.chapterTitle?.trim();
+
+    if (chNum) {
+      const suffix =
+        chTitle && chTitle.toLowerCase() !== `chapter ${chNum}`.toLowerCase()
+          ? ` — ${escapeTelegramHtml(chTitle)}`
+          : '';
+      quoteLines.push(`📖 <b>চ্যাপ্টার:</b> <b>Ch. ${escapeTelegramHtml(chNum)}</b>${suffix}`);
+    } else if (chTitle) {
+      quoteLines.push(`📖 <b>চ্যাপ্টার:</b> ${escapeTelegramHtml(chTitle)}`);
+    }
+
+    if (typeof payload.pageCount === 'number' && payload.pageCount > 0) {
+      quoteLines.push(`📄 <b>পেজ:</b> ${payload.pageCount}`);
+    }
+
+    if (genres.length > 0) {
+      quoteLines.push(`🏷 <b>জনরা:</b> ${genres.map(escapeTelegramHtml).join(', ')}`);
+    }
+
+    if (quoteLines.length === 0 && payload.message?.trim()) {
+      quoteLines.push(escapeTelegramHtml(truncatePlainText(payload.message, teaserLimit)));
+    }
+
+    const parts = [header, '', titleLines.join('\n')];
+    if (quoteLines.length > 0) {
+      parts.push('', `<blockquote>${quoteLines.join('\n')}</blockquote>`);
+    }
+    if (!publicFallbackUrl && payload.url?.trim()) {
+      parts.push('', `Link: ${escapeTelegramHtml(payload.url.trim())}`);
+    }
+    parts.push('', '<i>— MangaBD</i>', buildHashtags(seriesTitle, genres));
+    return parts.join('\n');
+  }
+
+  if (cardType === 'manga') {
+    const header = '✨ <b>নতুন সিরিজ যুক্ত হয়েছে!</b>';
+    const titleLines = [`<b>${escapeTelegramHtml(seriesTitle)}</b>`];
+    if (titleBn && titleBn.toLowerCase() !== seriesTitle.toLowerCase()) {
+      titleLines.push(escapeTelegramHtml(titleBn));
+    }
+
+    const metaLines: string[] = [];
+    const statusLabel = formatStatusLabel(payload.status);
+    if (statusLabel) {
+      metaLines.push(`📌 <b>স্ট্যাটাস:</b> ${escapeTelegramHtml(statusLabel)}`);
+    }
+    const langLabel = formatLanguageLabel(payload.language);
+    if (langLabel) {
+      metaLines.push(`🌐 <b>ভাষা:</b> ${escapeTelegramHtml(langLabel)}`);
+    }
+    if (genres.length > 0) {
+      metaLines.push(`🏷 <b>জনরা:</b> ${genres.map(escapeTelegramHtml).join(', ')}`);
+    }
+
+    const rawTeaser = (payload.synopsis || payload.message || '').trim();
+    const teaser =
+      rawTeaser && teaserLimit > 0 ? truncatePlainText(rawTeaser, teaserLimit) : '';
+
+    const quoteBlocks: string[] = [];
+    if (metaLines.length > 0) quoteBlocks.push(metaLines.join('\n'));
+    if (teaser) quoteBlocks.push(escapeTelegramHtml(teaser));
+
+    const parts = [header, '', titleLines.join('\n')];
+    if (quoteBlocks.length > 0) {
+      parts.push('', `<blockquote>${quoteBlocks.join('\n\n')}</blockquote>`);
+    }
+    if (!publicFallbackUrl && payload.url?.trim()) {
+      parts.push('', `Link: ${escapeTelegramHtml(payload.url.trim())}`);
+    }
+    parts.push('', '<i>— MangaBD</i>', buildHashtags(seriesTitle, genres));
+    return parts.join('\n');
+  }
+
+  // Generic / announcement card
+  const parts: string[] = [];
   if (payload.tag?.trim()) {
     parts.push(`<b>[${escapeTelegramHtml(payload.tag.trim().toUpperCase())}]</b>`);
   }
-
   parts.push(`<b>${escapeTelegramHtml(payload.title.trim())}</b>`);
 
-  if (payload.message?.trim()) {
-    parts.push('');
-    parts.push(escapeTelegramHtml(payload.message.trim()));
+  const rawBody = (payload.message || payload.synopsis || '').trim();
+  if (rawBody && teaserLimit > 0) {
+    parts.push('', `<blockquote>${escapeTelegramHtml(truncatePlainText(rawBody, teaserLimit))}</blockquote>`);
   }
-
-  if (payload.url && !isPublicHttpsUrl(payload.url)) {
-    parts.push('');
-    parts.push(`Link: ${escapeTelegramHtml(payload.url)}`);
+  if (!publicFallbackUrl && payload.url?.trim()) {
+    parts.push('', `Link: ${escapeTelegramHtml(payload.url.trim())}`);
   }
-
-  parts.push('');
-  parts.push('<i>— MangaBD</i>');
-
+  parts.push('', '<i>— MangaBD</i>', '#MangaBD');
   return parts.join('\n');
+}
+
+export function formatTelegramHtml(
+  payload: TelegramBroadcastPayload,
+  maxLength = 4096
+): string {
+  const initialLimit =
+    payload.cardType === 'manga'
+      ? Math.min(240, maxLength)
+      : maxLength <= 1024
+        ? 600
+        : 2800;
+
+  let html = buildCardHtml(payload, initialLimit);
+  if (html.length <= maxLength) return html;
+
+  // Progressively trim teaser/synopsis safely before HTML escaping so tags stay valid
+  for (const limit of [220, 160, 110, 70, 40, 0]) {
+    html = buildCardHtml(payload, limit);
+    if (html.length <= maxLength) return html;
+  }
+
+  return html;
+}
+
+export function buildTelegramReplyMarkup(
+  payload: TelegramBroadcastPayload
+): { inline_keyboard: TelegramInlineButton[][] } | undefined {
+  if (payload.buttons && payload.buttons.length > 0) {
+    const cleanRows = payload.buttons
+      .map((row) =>
+        row
+          .map((btn) => {
+            const safeUrl = toPublicTelegramUrl(btn.url);
+            return safeUrl && btn.text.trim()
+              ? { text: btn.text.trim(), url: safeUrl }
+              : null;
+          })
+          .filter((b): b is TelegramInlineButton => b !== null)
+      )
+      .filter((row) => row.length > 0);
+    return cleanRows.length > 0 ? { inline_keyboard: cleanRows } : undefined;
+  }
+
+  const cardType = payload.cardType ?? 'announcement';
+  const readUrl = toPublicTelegramUrl(payload.readUrl || payload.url);
+  const seriesUrl = toPublicTelegramUrl(payload.seriesUrl);
+
+  if (cardType === 'chapter') {
+    const rows: TelegramInlineButton[][] = [];
+    if (readUrl) {
+      rows.push([{ text: '📖 এখনই পড়ুন', url: readUrl }]);
+    }
+    if (seriesUrl && seriesUrl !== readUrl) {
+      rows.push([{ text: '📚 সব চ্যাপ্টার', url: seriesUrl }]);
+    }
+    return rows.length > 0 ? { inline_keyboard: rows } : undefined;
+  }
+
+  if (cardType === 'manga') {
+    const targetUrl = seriesUrl || readUrl;
+    return targetUrl
+      ? { inline_keyboard: [[{ text: '📚 বিস্তারিত দেখুন ও পড়ুন', url: targetUrl }]] }
+      : undefined;
+  }
+
+  return readUrl
+    ? {
+        inline_keyboard: [
+          [{ text: payload.buttonLabel?.trim() || 'Read on MangaBD', url: readUrl }],
+        ],
+      }
+    : undefined;
 }
 
 const TELEGRAM_API_TIMEOUT_MS = 10_000;
@@ -295,21 +560,11 @@ export async function sendTelegramMessageToChat(
   }
 
   const baseUrl = `https://api.telegram.org/bot${token}`;
-  const html = formatTelegramHtml(payload);
-  const replyMarkup = isPublicHttpsUrl(payload.url)
-    ? {
-        inline_keyboard: [
-          [
-            {
-              text: payload.buttonLabel?.trim() || 'Read on MangaBD',
-              url: payload.url,
-            },
-          ],
-        ],
-      }
-    : undefined;
+  const replyMarkup = buildTelegramReplyMarkup(payload);
+  const coverUrl = toPublicTelegramUrl(payload.coverImage);
+  const photoHtml = formatTelegramHtml(payload, 1024);
 
-  if (isPublicHttpsUrl(payload.coverImage) && html.length <= 1024) {
+  if (coverUrl && photoHtml.length <= 1024) {
     try {
       const { res: photoRes, data: photoData } = await fetchTelegramJsonWithRetry<
         TelegramJsonPayload & { result?: { message_id?: number } }
@@ -320,8 +575,8 @@ export async function sendTelegramMessageToChat(
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             chat_id: chatId,
-            photo: payload.coverImage,
-            caption: html,
+            photo: coverUrl,
+            caption: photoHtml,
             parse_mode: 'HTML',
             ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
           }),
@@ -343,11 +598,16 @@ export async function sendTelegramMessageToChat(
           error: photoData?.description || 'User blocked the bot',
         };
       }
+      console.warn(
+        '[Telegram] sendPhoto failed, falling back to sendMessage:',
+        photoData?.description || `HTTP ${photoRes.status}`
+      );
     } catch (err) {
       console.warn('[Telegram] sendPhoto error, falling back to sendMessage:', err);
     }
   }
 
+  const msgHtml = formatTelegramHtml(payload, 4096);
   try {
     const { res: msgRes, data: msgData } = await fetchTelegramJsonWithRetry<
       TelegramJsonPayload & { result?: { message_id?: number } }
@@ -358,7 +618,7 @@ export async function sendTelegramMessageToChat(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: chatId,
-          text: html.slice(0, 4096),
+          text: msgHtml,
           parse_mode: 'HTML',
           disable_web_page_preview: false,
           ...(replyMarkup ? { reply_markup: replyMarkup } : {}),

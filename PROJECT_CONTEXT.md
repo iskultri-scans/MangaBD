@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — MangaBD
 
-> **Status:** Round 16 Complete (Smart 429 Auto-Retry & Pacing)  
+> **Status:** Round 17 Complete (Premium Telegram Broadcast Poster Cards)  
 > **Last Updated:** 2026-12-26  
 > **Owner:** Mehedi  
 > **Role Structure:** PM (external AI) → Lead Engineer (codebase agent)
@@ -233,6 +233,7 @@
 - **2026-12-26 (Round 14 — Telegram Speed Upgrade & Backup Channel Auto-Failover):** Added mobile-sharp client compression (`1080px` max width, WebP `0.80` preferred with safe fallback), 40-min LRU `globalThis` `file_path` cache + deterministic `ETag`/`304` + immutable CDN caching in `/api/image/[fileId]`, 5-page reader preload, optional `TELEGRAM_BACKUP_STORAGE_CHANNEL_ID` dual-mirror upload with automatic `?fb=` failover, and backward-compatible `backupFileId` stored inside `pages[]` with zero `firestore.rules` changes.
 - **2026-12-26 (Round 15 — Telegram WebP Upload 200 Response Hotfix):** Fixed `Telegram upload failed (200)` on `.webp` uploads by adding `disable_content_type_detection: 'true'` on `sendDocument`, extracting `file_id` across `document`, `sticker`, `animation`, and largest `photo` in both upload and backup mirror helpers, and surfacing real `error_code`, `description`, and diagnostic keys when no `file_id` is returned.
 - **2026-12-26 (Round 16 — Smart 429 Auto-Retry & Pacing):** Added server-side Telegram `429` auto-retry (`retry_after <= 15s`, wait `retry_after + 0.5s` inside 52s route budget), proper HTTP `429` response with `Retry-After` & `retryAfterSeconds`, non-blocking backup mirror `429` handling, client-side adaptive pacing after 18 pages (or after a `429`), shared cross-worker `429` cooldown (`retryAfterSeconds + 1s`, safe clamped) with paused `180s` stuck-guard timer, and calm UI wait indicator in `ChapterManager.tsx`.
+- **2026-12-26 (Round 17 — Premium Telegram Broadcast Poster Cards):** Upgraded chapter and new-series Telegram broadcasts to native `sendPhoto` + HTML `<blockquote>` cards with safe escaping, 1024-char caption fitting, hashtags, canonical `site-url.ts` URLs, dual-row inline keyboards (`📖 এখনই পড়ুন` + `📚 সব চ্যাপ্টার`), single-button manga cards (`📚 বিস্তারিত দেখুন ও পড়ুন`), server-side Firestore metadata auto-enrichment in `/api/telegram/broadcast`, and automatic `sendPhoto → sendMessage` fallback.
 
 ### Changelog
 - **2026-11-17:** Implemented Telegram CDN upload, streaming image proxy, account linking (token + webhook), targeted broadcast APIs, and UI integrations (`TelegramConnectCard`, `ChapterManager`, `MangaReaderModal`).
@@ -273,3 +274,6 @@
 - **2026-12-26 (Round 16 — Smart 429 Auto-Retry & Pacing):**
   - **Server (`src/lib/telegram.ts`, `src/app/api/telegram/upload/route.ts`):** Added `extractRetryAfterSeconds()`, configurable `429` retry buffer (`+0.5s`) and cap (`<= 15s` within `52s` route budget) for primary uploads, HTTP `429` response with `Retry-After` header & `{ error, retryAfterSeconds }` JSON, and immediate warning-only skip on backup mirror `429`.
   - **Client (`src/lib/chapter-upload.ts`, `src/components/admin/ChapterManager.tsx`):** Added `RateLimitError`, adaptive pacing after 18 pages (`1.6s` / `2.6s` after `429`), shared cross-worker cooldown (`retryAfterSeconds + 1s`, clamped `2–60s`, up to 4 waits/page separate from `maxRetries`), paused `180s` stuck-guard during cooldown/pacing waits, and calm `"Telegram limit — waiting Xs..."` progress note. All existing upload, backup, `firestore.rules`, and reader invariants preserved.
+- **2026-12-26 (Round 17 — Premium Telegram Broadcast Poster Cards):**
+  - **Formatter & Fallback (`src/lib/telegram.ts`):** Added `toPublicTelegramUrl()` (via `site-url.ts`), safe Unicode hashtags (`#MangaBD` + series/genre), structured `chapter` / `manga` / `announcement` HTML `<blockquote>` templates, progressive pre-escape caption truncation (`<= 1024` chars for `sendPhoto`), `buildTelegramReplyMarkup()` inline keyboards, and automatic `sendPhoto → sendMessage` fallback (excluding `403` blocked).
+  - **Routes & Caller (`src/app/api/telegram/broadcast/route.ts`, `src/app/api/telegram/notify/route.ts`, `src/app/admin/manga/add/page.tsx`):** Auto-enriched chapter broadcasts from Firestore `manga/{mangaId}` (`coverImage`, `titleBn`, `genres`, `slug`) without modifying `ChapterManager.tsx`, normalized `/read` & `/manga` URLs via `absoluteUrl()`, and passed full manga metadata on new series publish. Upload/storage/429 retry, `firestore.rules`, and reader files remain untouched.

@@ -9,7 +9,7 @@ import { addManga, getAllGenres, addNotification, type Genre } from '@/lib/fires
 import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/context/AuthContext';
 import { getFirebaseAuth } from '@/lib/firebase';
-import { SITE_CONFIG } from '@/lib/config';
+import { absoluteUrl } from '@/lib/site-url';
 import { Timestamp } from 'firebase/firestore';
 
 function AddMangaContent() {
@@ -102,14 +102,22 @@ function AddMangaContent() {
               Authorization: `Bearer ${idToken}`,
             },
             body: JSON.stringify({
+              type: 'manga',
               tag: 'NEW SERIES',
               title,
+              titleBn: (data.titleBn as string) || undefined,
+              slug,
+              genres: Array.isArray(data.genres) ? (data.genres as string[]) : undefined,
+              status: (data.status as string) || undefined,
+              language: (data.language as string) || undefined,
+              synopsis: synopsis || undefined,
               message: synopsis
                 ? `${synopsis.slice(0, 260)}${synopsis.length > 260 ? '...' : ''}`
                 : `${title} is now available on MangaBD!`,
-              url: `${SITE_CONFIG.url}/manga/${slug}`,
+              url: absoluteUrl(`/manga/${encodeURIComponent(slug)}`),
+              seriesUrl: absoluteUrl(`/manga/${encodeURIComponent(slug)}`),
               coverImage: data.coverImage as string,
-              buttonLabel: 'View Series on MangaBD',
+              buttonLabel: '📚 বিস্তারিত দেখুন ও পড়ুন',
             }),
           });
           if (!tgRes.ok) {
