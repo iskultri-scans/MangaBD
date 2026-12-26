@@ -388,6 +388,66 @@ export async function sendTelegramTextReply(
 
 // ─── Image CDN: Upload & Streaming Proxy ─────────────────────────────────────
 
+interface TelegramMediaItem {
+  file_id?: string;
+  file_unique_id?: string;
+  file_size?: number;
+  mime_type?: string;
+}
+
+interface TelegramSendMessageResult {
+  message_id?: number;
+  document?: TelegramMediaItem;
+  sticker?: TelegramMediaItem;
+  animation?: TelegramMediaItem;
+  photo?: TelegramMediaItem[];
+  [key: string]: unknown;
+}
+
+function extractUploadedMedia(
+  result: TelegramSendMessageResult | undefined
+): (TelegramMediaItem & { file_id: string }) | null {
+  if (!result) return null;
+
+  // Check document first, then sticker (Telegram often classifies .webp as sticker),
+  // animation (GIF/animated WebP), and finally largest photo size.
+  const candidates: Array<TelegramMediaItem | undefined> = [
+    result.document,
+    result.sticker,
+    result.animation,
+    Array.isArray(result.photo) && result.photo.length > 0
+      ? result.photo[result.photo.length - 1]
+      : undefined,
+  ];
+
+  for (const item of candidates) {
+    if (item?.file_id) {
+      return { ...item, file_id: item.file_id };
+    }
+  }
+  return null;
+}
+
+function formatTelegramUploadError(
+  status: number,
+  data: (TelegramJsonPayload & { result?: TelegramSendMessageResult }) | null
+): string {
+  if (data && data.ok === false) {
+    const code = data.error_code ?? status;
+    const desc = data.description?.trim();
+    return desc ? `Telegram API error (${code}): ${desc}` : `Telegram upload failed (${code})`;
+  }
+  if (data?.description?.trim()) {
+    const code = data.error_code ?? status;
+    return `Telegram API error (${code}): ${data.description.trim()}`;
+  }
+  if (data?.ok && data.result) {
+    const keys = Object.keys(data.result).join(', ') || 'none';
+    return `Telegram returned ${status} without file_id (keys: ${keys})`;
+  }
+  return `Telegram upload failed (${status})`;
+}
+
 /**
  * Uploads an image as an uncompressed document to a Telegram Private Storage Channel
  * (defaults to `TELEGRAM_STORAGE_CHANNEL_ID`) and returns the permanent Telegram `file_id`.
@@ -413,6 +473,8 @@ export async function uploadImageToTelegram(
       const formData = new FormData();
       formData.append('chat_id', storageChannelId);
       formData.append('document', file, filename);
+      // Prevent Telegram from auto-converting .webp files into stickers or re-encoding images
+      formData.append('disable_content_type_detection', 'true');
       formData.append('disable_notification', 'true');
       if (caption?.trim()) {
         formData.append('caption', caption.trim().slice(0, 1024));
@@ -421,17 +483,7 @@ export async function uploadImageToTelegram(
     };
 
     const { res, data } = await fetchTelegramJsonWithRetry<
-      TelegramJsonPayload & {
-        result?: {
-          message_id?: number;
-          document?: {
-            file_id: string;
-            file_unique_id: string;
-            file_size?: number;
-            mime_type?: string;
-          };
-        };
-      }
+      TelegramJsonPayload & { result?: TelegramSendMessageResult }
     >(
       `https://api.telegram.org/bot${token}/sendDocument`,
       () => ({
@@ -441,21 +493,21 @@ export async function uploadImageToTelegram(
       TELEGRAM_UPLOAD_TIMEOUT_MS
     );
 
-    if (!res.ok || !data?.ok || !data.result?.document?.file_id) {
+    const media = res.ok && data?.ok ? extractUploadedMedia(data.result) : null;
+    if (!res.ok || !data?.ok || !media) {
       return {
         ok: false,
-        error: data?.description || `Telegram upload failed (${res.status})`,
+        error: formatTelegramUploadError(res.status, data),
       };
     }
 
-    const doc = data.result.document;
     return {
       ok: true,
-      fileId: doc.file_id,
-      fileUniqueId: doc.file_unique_id,
-      fileSize: doc.file_size,
-      mimeType: doc.mime_type,
-      messageId: data.result.message_id,
+      fileId: media.file_id,
+      fileUniqueId: media.file_unique_id,
+      fileSize: media.file_size,
+      mimeType: media.mime_type || file.type || undefined,
+      messageId: data.result?.message_id,
     };
   } catch (error) {
     const isTimeout =
@@ -496,11 +548,7 @@ export async function mirrorImageToTelegramBackup(
   // 1) Fast server-side copy by Telegram file_id (no binary re-upload)
   try {
     const { res, data } = await fetchTelegramJsonWithRetry<
-      TelegramJsonPayload & {
-        result?: {
-          document?: { file_id?: string };
-        };
-      }
+      TelegramJsonPayload & { result?: TelegramSendMessageResult }
     >(
       `https://api.telegram.org/bot${token}/sendDocument`,
       () => ({
@@ -516,9 +564,15 @@ export async function mirrorImageToTelegramBackup(
       TELEGRAM_API_TIMEOUT_MS
     );
 
-    const copiedId = data?.result?.document?.file_id;
-    if (res.ok && data?.ok && copiedId) {
-      return copiedId;
+    const copiedMedia = res.ok && data?.ok ? extractUploadedMedia(data.result) : null;
+    if (copiedMedia?.file_id) {
+      return copiedMedia.file_id;
+    }
+    if (!res.ok || !data?.ok) {
+      console.warn(
+        '[Telegram] Backup file_id mirror rejected, trying direct upload:',
+        formatTelegramUploadError(res.status, data)
+      );
     }
   } catch (err) {
     console.warn('[Telegram] Backup file_id mirror failed, trying direct upload:', err);

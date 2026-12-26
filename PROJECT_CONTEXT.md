@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — MangaBD
 
-> **Status:** Round 14 Complete (Telegram Speed Upgrade & Backup Channel Auto-Failover)  
+> **Status:** Round 15 Complete (Telegram WebP Upload Hotfix)  
 > **Last Updated:** 2026-12-26  
 > **Owner:** Mehedi  
 > **Role Structure:** PM (external AI) → Lead Engineer (codebase agent)
@@ -231,6 +231,7 @@
 - **2026-12-25 (Round 12 — SVG Chapter End Cap):** Added lightweight inline SVG `ChapterEndCap.tsx` directly below the final chapter page and above the Next Chapter CTA & `ChapterReviewSection` with scroll-triggered line-draw/fade-in animation (`IntersectionObserver` + `prefers-reduced-motion`) and dynamic `TO BE CONTINUED` / `UP TO DATE` states.
 - **2026-12-25 (Round 13 — Kinetic Letter-by-Letter MangaBD Loader):** Upgraded global `src/app/loading.tsx` to a pure-CSS Server Component loader featuring staggered `M a n g a` / crimson `B D` ink-rise wave animation, dual-theme light shimmer sweep, pulsing `BrandMark` diamond halo, sweeping `#E11D48` hairline progress beam, and `prefers-reduced-motion` static fallback.
 - **2026-12-26 (Round 14 — Telegram Speed Upgrade & Backup Channel Auto-Failover):** Added mobile-sharp client compression (`1080px` max width, WebP `0.80` preferred with safe fallback), 40-min LRU `globalThis` `file_path` cache + deterministic `ETag`/`304` + immutable CDN caching in `/api/image/[fileId]`, 5-page reader preload, optional `TELEGRAM_BACKUP_STORAGE_CHANNEL_ID` dual-mirror upload with automatic `?fb=` failover, and backward-compatible `backupFileId` stored inside `pages[]` with zero `firestore.rules` changes.
+- **2026-12-26 (Round 15 — Telegram WebP Upload 200 Response Hotfix):** Fixed `Telegram upload failed (200)` on `.webp` uploads by adding `disable_content_type_detection: 'true'` on `sendDocument`, extracting `file_id` across `document`, `sticker`, `animation`, and largest `photo` in both upload and backup mirror helpers, and surfacing real `error_code`, `description`, and diagnostic keys when no `file_id` is returned.
 
 ### Changelog
 - **2026-11-17:** Implemented Telegram CDN upload, streaming image proxy, account linking (token + webhook), targeted broadcast APIs, and UI integrations (`TelegramConnectCard`, `ChapterManager`, `MangaReaderModal`).
@@ -267,3 +268,4 @@
   - **Speed Upgrade:** Updated `src/lib/chapter-upload.ts` (`1080px` max width downscale-only, WebP `0.80` preferred for files `> 450KB`, watermark/4MB/retry invariants intact), `src/lib/telegram.ts` (40-min LRU `globalThis` `file_path` cache), `/api/image/[fileId]` (deterministic weak `ETag` + `If-None-Match` `304`, `Cache-Control` & `CDN-Cache-Control` immutable), and `/read/[slug]/[chapter]` (preload `3 → 5`).
   - **Backup Mirror & Auto-Failover:** Added optional `TELEGRAM_BACKUP_STORAGE_CHANNEL_ID` env name (`.env.example`, `PROJECT_CONTEXT.md` §5), non-blocking server-side `sendDocument` `file_id` mirror with blob fallback in `src/lib/telegram.ts` + `/api/telegram/upload`, optional `backupFileId` inside `ChapterPage` (`pages[]` — 100% backward compatible, zero `firestore.rules` changes), `?fb=` failover with `X-Image-Failover: backup` in `/api/image/[fileId]` & reader URLs, and safe `Backup Channel: Configured / Not set` pill in `ChapterManager.tsx`.
   - **Verification:** `npx tsc --noEmit`, `eslint .`, and production build passed with **0 errors**; `firestore.rules`, `firebase-applet-config.json`, and all reader invariants preserved.
+- **2026-12-26 (Round 15 — Telegram WebP Upload Hotfix):** Updated `src/lib/telegram.ts` to send `disable_content_type_detection: 'true'` with `sendDocument`, added `extractUploadedMedia()` (`document → sticker → animation → photo[last]`) for both `uploadImageToTelegram()` and `mirrorImageToTelegramBackup()`, added `formatTelegramUploadError()` to surface `error_code`/`description` and result keys on missing `file_id`, and verified `npx tsc --noEmit`, `eslint .`, and production build pass with **0 errors**. No changes to `firestore.rules` or reader invariants.
