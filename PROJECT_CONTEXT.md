@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT.md — MangaBD
 
-> **Status:** Round 13 Complete (Kinetic MangaBD Loader)  
-> **Last Updated:** 2026-12-25  
+> **Status:** Round 14 Complete (Telegram Speed Upgrade & Backup Channel Auto-Failover)  
+> **Last Updated:** 2026-12-26  
 > **Owner:** Mehedi  
 > **Role Structure:** PM (external AI) → Lead Engineer (codebase agent)
 
@@ -59,6 +59,7 @@
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_BOT_USERNAME`
 - `TELEGRAM_STORAGE_CHANNEL_ID`
+- `TELEGRAM_BACKUP_STORAGE_CHANNEL_ID` *(optional backup mirror channel)*
 - `TELEGRAM_MAIN_CHANNEL_ID`
 - `TELEGRAM_WEBHOOK_SECRET`
 
@@ -229,6 +230,7 @@
 - **2026-12-25 (Round 11 — Pro Reader Controls & Global Admin-SDK Comments API):** Added distraction-free auto-hide floating chrome, razor-thin crimson scroll progress bar, persisted `ReaderSettingsSheet` (width/fit, canvas tone, night brightness 60–100%, page gap toggle), `ChapterJumpSheet`, high-contrast end CTA, and global end-of-chapter `ChapterReviewSection` powered by Admin-SDK `/api/comments` (`chapterReviews` collection, index-free GET with server sort, Bearer-verified POST with 60s cooldown & 3-per-chapter limit, atomic transaction PATCH helpful toggle, and owner/admin DELETE) without modifying `firestore.rules`.
 - **2026-12-25 (Round 12 — SVG Chapter End Cap):** Added lightweight inline SVG `ChapterEndCap.tsx` directly below the final chapter page and above the Next Chapter CTA & `ChapterReviewSection` with scroll-triggered line-draw/fade-in animation (`IntersectionObserver` + `prefers-reduced-motion`) and dynamic `TO BE CONTINUED` / `UP TO DATE` states.
 - **2026-12-25 (Round 13 — Kinetic Letter-by-Letter MangaBD Loader):** Upgraded global `src/app/loading.tsx` to a pure-CSS Server Component loader featuring staggered `M a n g a` / crimson `B D` ink-rise wave animation, dual-theme light shimmer sweep, pulsing `BrandMark` diamond halo, sweeping `#E11D48` hairline progress beam, and `prefers-reduced-motion` static fallback.
+- **2026-12-26 (Round 14 — Telegram Speed Upgrade & Backup Channel Auto-Failover):** Added mobile-sharp client compression (`1080px` max width, WebP `0.80` preferred with safe fallback), 40-min LRU `globalThis` `file_path` cache + deterministic `ETag`/`304` + immutable CDN caching in `/api/image/[fileId]`, 5-page reader preload, optional `TELEGRAM_BACKUP_STORAGE_CHANNEL_ID` dual-mirror upload with automatic `?fb=` failover, and backward-compatible `backupFileId` stored inside `pages[]` with zero `firestore.rules` changes.
 
 ### Changelog
 - **2026-11-17:** Implemented Telegram CDN upload, streaming image proxy, account linking (token + webhook), targeted broadcast APIs, and UI integrations (`TelegramConnectCard`, `ChapterManager`, `MangaReaderModal`).
@@ -261,3 +263,7 @@
   - **UI Integration & Locks:** Connected `ChapterReviewSection.tsx` via `apiReviewAdapter` (removed `localStorage` preview note, added confirmed owner/admin Delete button). `firestore.rules`, `firebase-applet-config.json`, `ChapterManager.tsx`, and reader invariants remain untouched; zero new packages added.
 - **2026-12-25 (Round 12 — SVG Chapter End Cap):** Added `src/components/reader/ChapterEndCap.tsx` (inline ink-line/diamond SVG with subtle `#E11D48` accent glow, `IntersectionObserver` line-draw/fade-in animation, `prefers-reduced-motion` support, and `TO BE CONTINUED · চলবে...` / `UP TO DATE · নতুন চ্যাপ্টার আসছে...` status copy) and mounted it in `/read/[slug]/[chapter]` above the Next Chapter CTA without touching any reader or backend locks.
 - **2026-12-25 (Round 13 — Kinetic MangaBD Loader):** Replaced `src/app/loading.tsx` with pure-CSS kinetic letter-by-letter `MangaBD` loader (`BrandMark` diamond halo, staggered `mangabd-ink-rise`, dual-theme `mangabd-shimmer-sweep`, `mangabd-progress-sweep`, `LOADING` caption, `role="status"`, `aria-label="Loading MangaBD"`, and `prefers-reduced-motion` support) and appended isolated keyframes to `src/app/globals.css` with zero edits to existing rules, backend, API, or reader files.
+- **2026-12-26 (Round 14 — Telegram Speed Upgrade + Backup Channel Auto-Failover):**
+  - **Speed Upgrade:** Updated `src/lib/chapter-upload.ts` (`1080px` max width downscale-only, WebP `0.80` preferred for files `> 450KB`, watermark/4MB/retry invariants intact), `src/lib/telegram.ts` (40-min LRU `globalThis` `file_path` cache), `/api/image/[fileId]` (deterministic weak `ETag` + `If-None-Match` `304`, `Cache-Control` & `CDN-Cache-Control` immutable), and `/read/[slug]/[chapter]` (preload `3 → 5`).
+  - **Backup Mirror & Auto-Failover:** Added optional `TELEGRAM_BACKUP_STORAGE_CHANNEL_ID` env name (`.env.example`, `PROJECT_CONTEXT.md` §5), non-blocking server-side `sendDocument` `file_id` mirror with blob fallback in `src/lib/telegram.ts` + `/api/telegram/upload`, optional `backupFileId` inside `ChapterPage` (`pages[]` — 100% backward compatible, zero `firestore.rules` changes), `?fb=` failover with `X-Image-Failover: backup` in `/api/image/[fileId]` & reader URLs, and safe `Backup Channel: Configured / Not set` pill in `ChapterManager.tsx`.
+  - **Verification:** `npx tsc --noEmit`, `eslint .`, and production build passed with **0 errors**; `firestore.rules`, `firebase-applet-config.json`, and all reader invariants preserved.

@@ -86,6 +86,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
 export interface ChapterPage {
   pageNumber: number;
   fileId: string;
+  backupFileId?: string;
   width?: number;
   height?: number;
 }

@@ -53,8 +53,26 @@ export function ChapterManager({
   const [adding, setAdding] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Chapter | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [backupConfigured, setBackupConfigured] = useState<boolean | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/telegram/upload', { method: 'GET', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { backupConfigured?: boolean } | null) => {
+        if (active && data && typeof data.backupConfigured === 'boolean') {
+          setBackupConfigured(data.backupConfigured);
+        }
+      })
+      .catch(() => {
+        if (active) setBackupConfigured(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const fetchChapters = useCallback(async (prefillNextNumber = false) => {
     setLoading(true);
@@ -174,7 +192,7 @@ export function ChapterManager({
               let uploadData: {
                 ok?: boolean;
                 error?: string;
-                pages?: Array<{ fileId?: string }>;
+                pages?: Array<{ fileId?: string; backupFileId?: string }>;
               } | null = null;
               let parseFailed = false;
 
@@ -205,9 +223,11 @@ export function ChapterManager({
                 );
               }
 
+              const backupFileId = uploadData.pages[0].backupFileId;
               return {
                 pageNumber: task.pageNumber,
                 fileId: uploadData.pages[0].fileId,
+                ...(backupFileId ? { backupFileId } : {}),
               };
             } finally {
               clearTimeout(attemptTimer);
@@ -416,10 +436,28 @@ export function ChapterManager({
           </div>
 
           <div>
-            <label className="text-xs text-[var(--text-secondary)] mb-2 flex items-start sm:items-center gap-1.5 leading-snug">
-              <Upload size={13} className="text-[var(--accent)] shrink-0 mt-0.5 sm:mt-0" />
-              <span>Chapter Pages (Telegram CDN — auto-compressed WebP/JPEG if &gt;3.5MB, 4MB server cap)</span>
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label className="text-xs text-[var(--text-secondary)] flex items-start sm:items-center gap-1.5 leading-snug">
+                <Upload size={13} className="text-[var(--accent)] shrink-0 mt-0.5 sm:mt-0" />
+                <span>Chapter Pages (Telegram CDN — smart 1080px WebP 0.80 compression, 4MB server cap)</span>
+              </label>
+              {backupConfigured !== null && (
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap ${
+                    backupConfigured
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      backupConfigured ? 'bg-emerald-500' : 'bg-[var(--text-muted)]'
+                    }`}
+                  />
+                  Backup Channel: {backupConfigured ? 'Configured' : 'Not set'}
+                </span>
+              )}
+            </div>
             <input
               ref={fileInputRef}
               type="file"

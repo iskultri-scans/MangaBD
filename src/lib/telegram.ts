@@ -38,9 +38,9 @@ export interface TelegramFileStreamResult {
   error?: string;
 }
 
-// ─── In-Memory TTL Cache for Telegram file_id -> file_path ───────────────────
-// Telegram guarantees file_path is valid for at least 1 hour; cache for 45 min.
-const FILE_PATH_TTL_MS = 45 * 60 * 1000;
+// ─── In-Memory TTL LRU Cache for Telegram file_id -> file_path ───────────────
+// Telegram guarantees file_path is valid for ~1 hour; cache for 40 min safely.
+const FILE_PATH_TTL_MS = 40 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 2000;
 
 interface CachedFilePath {
@@ -48,7 +48,13 @@ interface CachedFilePath {
   expiresAt: number;
 }
 
-const filePathCache = new Map<string, CachedFilePath>();
+const globalForTelegram = globalThis as typeof globalThis & {
+  __mangabdFilePathCache?: Map<string, CachedFilePath>;
+};
+
+const filePathCache =
+  globalForTelegram.__mangabdFilePathCache ??
+  (globalForTelegram.__mangabdFilePathCache = new Map<string, CachedFilePath>());
 
 function getCachedFilePath(fileId: string): string | null {
   const entry = filePathCache.get(fileId);
@@ -57,12 +63,17 @@ function getCachedFilePath(fileId: string): string | null {
     filePathCache.delete(fileId);
     return null;
   }
+  // Refresh insertion order for LRU behavior
+  filePathCache.delete(fileId);
+  filePathCache.set(fileId, entry);
   return entry.filePath;
 }
 
 function setCachedFilePath(fileId: string, filePath: string): void {
-  if (filePathCache.size >= MAX_CACHE_ENTRIES) {
-    // Evict oldest entry (Map preserves insertion order)
+  if (filePathCache.has(fileId)) {
+    filePathCache.delete(fileId);
+  } else if (filePathCache.size >= MAX_CACHE_ENTRIES) {
+    // Evict least-recently-used entry (Map preserves insertion order)
     const oldestKey = filePathCache.keys().next().value;
     if (oldestKey) filePathCache.delete(oldestKey);
   }
@@ -90,6 +101,10 @@ export function getTelegramStorageChannelId(): string | null {
   return process.env.TELEGRAM_STORAGE_CHANNEL_ID?.trim() || null;
 }
 
+export function getTelegramBackupStorageChannelId(): string | null {
+  return process.env.TELEGRAM_BACKUP_STORAGE_CHANNEL_ID?.trim() || null;
+}
+
 export function getTelegramBotUsername(): string | null {
   const raw = process.env.TELEGRAM_BOT_USERNAME?.trim();
   if (!raw) return null;
@@ -102,6 +117,10 @@ export function isTelegramConfigured(): boolean {
 
 export function isTelegramStorageConfigured(): boolean {
   return Boolean(getTelegramBotToken() && getTelegramStorageChannelId());
+}
+
+export function isTelegramBackupStorageConfigured(): boolean {
+  return Boolean(getTelegramBotToken() && getTelegramBackupStorageChannelId());
 }
 
 // ─── Formatting Helpers ──────────────────────────────────────────────────────
@@ -370,16 +389,17 @@ export async function sendTelegramTextReply(
 // ─── Image CDN: Upload & Streaming Proxy ─────────────────────────────────────
 
 /**
- * Uploads an image as an uncompressed document to the Telegram Private Storage Channel
- * and returns the permanent Telegram `file_id`.
+ * Uploads an image as an uncompressed document to a Telegram Private Storage Channel
+ * (defaults to `TELEGRAM_STORAGE_CHANNEL_ID`) and returns the permanent Telegram `file_id`.
  */
 export async function uploadImageToTelegram(
   file: Blob,
   filename: string,
-  caption?: string
+  caption?: string,
+  targetChannelId?: string | null
 ): Promise<TelegramUploadResult> {
   const token = getTelegramBotToken();
-  const storageChannelId = getTelegramStorageChannelId();
+  const storageChannelId = targetChannelId?.trim() || getTelegramStorageChannelId();
 
   if (!token || !storageChannelId) {
     return {
@@ -449,6 +469,73 @@ export async function uploadImageToTelegram(
           : 'Network error uploading to Telegram',
     };
   }
+}
+
+/**
+ * Mirrors an uploaded page into `TELEGRAM_BACKUP_STORAGE_CHANNEL_ID` when configured.
+ * Fast-copies by `primaryFileId` first (zero re-upload bandwidth), then falls back to
+ * uploading the image blob if needed. Never throws — returns undefined on failure so
+ * primary uploads stay completely resilient.
+ */
+export async function mirrorImageToTelegramBackup(
+  primaryFileId: string,
+  file: Blob,
+  filename: string,
+  caption?: string
+): Promise<string | undefined> {
+  const token = getTelegramBotToken();
+  const backupChannelId = getTelegramBackupStorageChannelId();
+  const primaryChannelId = getTelegramStorageChannelId();
+
+  if (!token || !backupChannelId) return undefined;
+  if (backupChannelId === primaryChannelId) {
+    console.warn('[Telegram] Backup storage channel matches primary channel; skipping duplicate mirror.');
+    return undefined;
+  }
+
+  // 1) Fast server-side copy by Telegram file_id (no binary re-upload)
+  try {
+    const { res, data } = await fetchTelegramJsonWithRetry<
+      TelegramJsonPayload & {
+        result?: {
+          document?: { file_id?: string };
+        };
+      }
+    >(
+      `https://api.telegram.org/bot${token}/sendDocument`,
+      () => ({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: backupChannelId,
+          document: primaryFileId,
+          disable_notification: true,
+          ...(caption?.trim() ? { caption: caption.trim().slice(0, 1024) } : {}),
+        }),
+      }),
+      TELEGRAM_API_TIMEOUT_MS
+    );
+
+    const copiedId = data?.result?.document?.file_id;
+    if (res.ok && data?.ok && copiedId) {
+      return copiedId;
+    }
+  } catch (err) {
+    console.warn('[Telegram] Backup file_id mirror failed, trying direct upload:', err);
+  }
+
+  // 2) Fallback: direct blob upload to backup channel
+  try {
+    const fallbackRes = await uploadImageToTelegram(file, filename, caption, backupChannelId);
+    if (fallbackRes.ok && fallbackRes.fileId) {
+      return fallbackRes.fileId;
+    }
+    console.warn('[Telegram] Backup channel upload failed:', fallbackRes.error);
+  } catch (err) {
+    console.warn('[Telegram] Backup channel upload error:', err);
+  }
+
+  return undefined;
 }
 
 async function resolveTelegramFilePath(fileId: string, bypassCache = false): Promise<string | null> {

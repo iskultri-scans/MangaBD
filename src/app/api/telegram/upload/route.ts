@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authorizeAdminRequest } from '@/lib/server-auth';
-import { isTelegramStorageConfigured, uploadImageToTelegram } from '@/lib/telegram';
+import {
+  isTelegramStorageConfigured,
+  isTelegramBackupStorageConfigured,
+  uploadImageToTelegram,
+  mirrorImageToTelegramBackup,
+} from '@/lib/telegram';
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -20,6 +25,7 @@ const MAX_FILES_PER_REQUEST = 1;
 export async function GET() {
   return NextResponse.json({
     configured: isTelegramStorageConfigured(),
+    backupConfigured: isTelegramBackupStorageConfigured(),
     maxFileSizeMB: 4,
     maxFilesPerRequest: MAX_FILES_PER_REQUEST,
   });
@@ -86,19 +92,23 @@ export async function POST(request: NextRequest) {
       pageNumber: number;
       filename: string;
       fileId: string;
+      backupFileId?: string;
       fileUniqueId?: string;
       fileSize?: number;
       mimeType?: string;
       proxyUrl: string;
     }[] = [];
 
+    const backupEnabled = isTelegramBackupStorageConfigured();
+
     // Upload sequentially to preserve page order and avoid Telegram burst rate limits
     for (let i = 0; i < rawEntries.length; i++) {
       const file = rawEntries[i];
       const pageNumber = startPage + i;
       const caption = captionPrefix ? `${captionPrefix} — Page ${pageNumber}` : undefined;
+      const filename = file.name || `page-${pageNumber}.jpg`;
 
-      const result = await uploadImageToTelegram(file, file.name || `page-${pageNumber}.jpg`, caption);
+      const result = await uploadImageToTelegram(file, filename, caption);
       if (!result.ok || !result.fileId) {
         const isTimeout = Boolean(result.error && /timed out|timeout/i.test(result.error));
         return NextResponse.json(
@@ -111,14 +121,24 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      // Non-blocking dual-mirror to backup channel when configured
+      const backupFileId = backupEnabled
+        ? await mirrorImageToTelegramBackup(result.fileId, file, filename, caption)
+        : undefined;
+
+      const proxyUrl = backupFileId
+        ? `/api/image/${encodeURIComponent(result.fileId)}?fb=${encodeURIComponent(backupFileId)}`
+        : `/api/image/${encodeURIComponent(result.fileId)}`;
+
       uploadedPages.push({
         pageNumber,
         filename: file.name,
         fileId: result.fileId,
+        ...(backupFileId ? { backupFileId } : {}),
         fileUniqueId: result.fileUniqueId,
         fileSize: result.fileSize,
         mimeType: result.mimeType || file.type,
-        proxyUrl: `/api/image/${encodeURIComponent(result.fileId)}`,
+        proxyUrl,
       });
     }
 

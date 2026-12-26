@@ -2,7 +2,10 @@ import type { ChapterPage } from '@/lib/firestore';
 
 export const UPLOAD_CONCURRENCY = 2;
 export const MAX_RETRIES = 2;
-export const COMPRESS_THRESHOLD_BYTES = 3.5 * 1024 * 1024; // 3.5MB -> compress on client
+export const COMPRESS_THRESHOLD_BYTES = 3.5 * 1024 * 1024; // 3.5MB -> mandatory compress on client
+export const SMART_COMPRESS_THRESHOLD_BYTES = 450 * 1024; // 450KB -> smart mobile-sharp WebP optimization
+export const MOBILE_SHARP_MAX_WIDTH = 1080; // Downscale only if wider than 1080px
+export const MOBILE_SHARP_WEBP_QUALITY = 0.8; // Crisp mobile WebP (~200-500KB typical)
 export const SERVER_MAX_BYTES = 4 * 1024 * 1024; // 4MB server cap
 export const WATERMARK_TIMEOUT_MS = 10_000; // 10s timeout for watermark + canvas.toBlob
 export const PAGE_STUCK_TIMEOUT_MS = 180_000; // 180s stuck-guard per page (across retries)
@@ -109,14 +112,24 @@ export function stampMangaBDWatermark(
 }
 
 function getSafeCanvasDimensions(width: number, height: number): { width: number; height: number } {
-  if (width <= MAX_CANVAS_DIMENSION && height <= MAX_CANVAS_DIMENSION) {
-    return { width, height };
+  let targetW = width;
+  let targetH = height;
+
+  // Smart mobile-sharp width cap: only downscale if wider than 1080px
+  if (targetW > MOBILE_SHARP_MAX_WIDTH) {
+    const widthScale = MOBILE_SHARP_MAX_WIDTH / targetW;
+    targetW = MOBILE_SHARP_MAX_WIDTH;
+    targetH = Math.max(1, Math.round(targetH * widthScale));
   }
-  const scale = Math.min(MAX_CANVAS_DIMENSION / width, MAX_CANVAS_DIMENSION / height);
-  return {
-    width: Math.max(1, Math.round(width * scale)),
-    height: Math.max(1, Math.round(height * scale)),
-  };
+
+  // Keep within browser max canvas backing store dimensions
+  if (targetW > MAX_CANVAS_DIMENSION || targetH > MAX_CANVAS_DIMENSION) {
+    const dimScale = Math.min(MAX_CANVAS_DIMENSION / targetW, MAX_CANVAS_DIMENSION / targetH);
+    targetW = Math.max(1, Math.round(targetW * dimScale));
+    targetH = Math.max(1, Math.round(targetH * dimScale));
+  }
+
+  return { width: targetW, height: targetH };
 }
 
 function flattenCanvasWhiteBackground(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
@@ -158,7 +171,11 @@ async function renderToCanvasAndEncode(
       stampMangaBDWatermark(ctx, canvas.width, canvas.height);
     }
 
-    const qualities = file.size <= COMPRESS_THRESHOLD_BYTES ? [0.9, 0.8, 0.7] : [0.85, 0.72, 0.58];
+    // Smart mobile-sharp WebP quality order (0.80 first for crisp ~200-500KB pages)
+    const qualities =
+      file.size <= COMPRESS_THRESHOLD_BYTES
+        ? [MOBILE_SHARP_WEBP_QUALITY, 0.72, 0.62]
+        : [MOBILE_SHARP_WEBP_QUALITY, 0.7, 0.58];
     const baseName = file.name.replace(/\.[^.]+$/, '');
 
     // 1) Try WebP (preserves alpha cleanly)
@@ -215,14 +232,30 @@ export async function compressImageWithoutWatermark(
   file: File,
   timeoutMs = WATERMARK_TIMEOUT_MS
 ): Promise<File> {
-  if (file.size <= COMPRESS_THRESHOLD_BYTES) {
+  if (file.size <= SMART_COMPRESS_THRESHOLD_BYTES) {
     return file;
   }
   if (isUnsupportedCanvasFormat(file)) {
     if (file.size <= SERVER_MAX_BYTES) return file;
     throw new Error(`"${file.name}" uses an unsupported format above 4MB.`);
   }
-  return renderToCanvasAndEncode(file, false, timeoutMs);
+  try {
+    const compressed = await renderToCanvasAndEncode(file, false, timeoutMs);
+    // Keep smaller of compressed vs original when original is already under server cap
+    if (file.size <= SERVER_MAX_BYTES && compressed.size >= file.size) {
+      return file;
+    }
+    return compressed;
+  } catch (err) {
+    if (file.size <= SERVER_MAX_BYTES) {
+      console.warn(
+        `[ChapterUpload] Smart compression failed for "${file.name}", falling back to original:`,
+        err instanceof Error ? err.message : String(err)
+      );
+      return file;
+    }
+    throw err;
+  }
 }
 
 /**

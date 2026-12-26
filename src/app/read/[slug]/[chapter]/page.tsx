@@ -98,8 +98,13 @@ function ReaderPageImage({
     return () => observer.disconnect();
   }, [index, onVisible]);
 
-  const baseSrc = `/api/image/${encodeURIComponent(page.fileId)}`;
-  const src = retryCount > 0 ? `${baseSrc}?retry=${retryCount}` : baseSrc;
+  const baseSrc = `/api/image/${encodeURIComponent(page.fileId)}${
+    page.backupFileId ? `?fb=${encodeURIComponent(page.backupFileId)}` : ''
+  }`;
+  const src =
+    retryCount > 0
+      ? `${baseSrc}${baseSrc.includes('?') ? '&' : '?'}retry=${retryCount}`
+      : baseSrc;
 
   useEffect(() => {
     const img = imgRef.current;
@@ -320,13 +325,15 @@ export default function ChapterReaderPage() {
     return [...rawPages].sort((a, b) => a.pageNumber - b.pageNumber);
   }, [rawPages]);
 
-  // Preload next 3 pages from current scroll position
+  // Preload next 5 pages from current scroll position for smoother scrolling
   useEffect(() => {
     if (pages.length === 0 || typeof window === 'undefined') return;
     const targets = [
       pages[currentPageIdx + 1],
       pages[currentPageIdx + 2],
       pages[currentPageIdx + 3],
+      pages[currentPageIdx + 4],
+      pages[currentPageIdx + 5],
     ].filter((p): p is ChapterPage => Boolean(p && p.fileId));
 
     for (const p of targets) {
@@ -334,7 +341,9 @@ export default function ChapterReaderPage() {
       preloadedFileIds.current.add(p.fileId);
       const img = new window.Image();
       img.decoding = 'async';
-      img.src = `/api/image/${encodeURIComponent(p.fileId)}`;
+      img.src = `/api/image/${encodeURIComponent(p.fileId)}${
+        p.backupFileId ? `?fb=${encodeURIComponent(p.backupFileId)}` : ''
+      }`;
     }
   }, [currentPageIdx, pages]);
 
