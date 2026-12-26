@@ -24,6 +24,7 @@ export interface TelegramUploadResult {
   fileSize?: number;
   mimeType?: string;
   messageId?: number;
+  retryAfterSeconds?: number;
   error?: string;
 }
 
@@ -175,13 +176,39 @@ const TELEGRAM_API_TIMEOUT_MS = 10_000;
 const TELEGRAM_UPLOAD_TIMEOUT_MS = 45_000;
 const TELEGRAM_STREAM_TIMEOUT_MS = 15_000;
 const MAX_RETRY_AFTER_MS = 8_000;
+const UPLOAD_MAX_RETRY_AFTER_SEC = 15;
+const UPLOAD_ROUTE_BUDGET_MS = 52_000; // Stay safely under Vercel maxDuration = 60s
 
 async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function getRetryDelayMs(res: Response, retryAfterSec?: number): number | null {
+function extractRetryAfterSeconds(
+  res: Response,
+  data?: TelegramJsonPayload | null
+): number | undefined {
+  const bodyVal = data?.parameters?.retry_after;
+  if (typeof bodyVal === 'number' && Number.isFinite(bodyVal) && bodyVal > 0) {
+    return Math.ceil(bodyVal);
+  }
+  const headerVal = res.headers.get('retry-after');
+  if (headerVal) {
+    const parsed = Number(headerVal);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return Math.ceil(parsed);
+    }
+  }
+  return undefined;
+}
+
+function getRetryDelayMs(
+  res: Response,
+  retryAfterSec?: number,
+  options?: { maxRetryAfterMs?: number; retryBufferMs?: number }
+): number | null {
   if (res.status !== 429 && retryAfterSec === undefined) return null;
+  const maxMs = options?.maxRetryAfterMs ?? MAX_RETRY_AFTER_MS;
+  const bufferMs = options?.retryBufferMs ?? 150;
   const headerVal = res.headers.get('retry-after');
   const parsedSec =
     typeof retryAfterSec === 'number' && Number.isFinite(retryAfterSec)
@@ -190,8 +217,8 @@ function getRetryDelayMs(res: Response, retryAfterSec?: number): number | null {
         ? Number(headerVal)
         : 1;
   if (!Number.isFinite(parsedSec) || parsedSec <= 0) return 1000;
-  const delayMs = parsedSec * 1000 + 150;
-  return delayMs <= MAX_RETRY_AFTER_MS ? delayMs : null;
+  const delayMs = Math.ceil(parsedSec * 1000 + bufferMs);
+  return delayMs <= maxMs ? delayMs : null;
 }
 
 interface TelegramJsonPayload {
@@ -206,15 +233,26 @@ async function fetchTelegramJsonWithRetry<T extends TelegramJsonPayload>(
   url: string,
   createInit: () => RequestInit,
   timeoutMs = TELEGRAM_API_TIMEOUT_MS,
-  maxAttempts = 2
+  maxAttempts = 2,
+  retryOptions?: {
+    maxRetryAfterMs?: number;
+    retryBufferMs?: number;
+    deadlineMs?: number;
+  }
 ): Promise<{ res: Response; data: T | null }> {
   let lastRes: Response | null = null;
   let lastData: T | null = null;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const remainingBudgetMs =
+      retryOptions?.deadlineMs !== undefined
+        ? retryOptions.deadlineMs - Date.now()
+        : timeoutMs;
+    const effectiveTimeoutMs = Math.max(3_000, Math.min(timeoutMs, remainingBudgetMs));
+
     const res = await fetch(url, {
       ...createInit(),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(effectiveTimeoutMs),
     });
     let data: T | null = null;
     try {
@@ -228,8 +266,12 @@ async function fetchTelegramJsonWithRetry<T extends TelegramJsonPayload>(
 
     const isRateLimited = res.status === 429 || data?.error_code === 429;
     if (isRateLimited && attempt < maxAttempts - 1) {
-      const retryMs = getRetryDelayMs(res, data?.parameters?.retry_after);
-      if (retryMs !== null) {
+      const retryMs = getRetryDelayMs(res, data?.parameters?.retry_after, retryOptions);
+      const fitsDeadline =
+        retryMs !== null &&
+        (retryOptions?.deadlineMs === undefined ||
+          Date.now() + retryMs + 10_000 <= retryOptions.deadlineMs);
+      if (retryMs !== null && fitsDeadline) {
         await sleep(retryMs);
         continue;
       }
@@ -482,6 +524,7 @@ export async function uploadImageToTelegram(
       return formData;
     };
 
+    const deadlineMs = Date.now() + UPLOAD_ROUTE_BUDGET_MS;
     const { res, data } = await fetchTelegramJsonWithRetry<
       TelegramJsonPayload & { result?: TelegramSendMessageResult }
     >(
@@ -490,13 +533,24 @@ export async function uploadImageToTelegram(
         method: 'POST',
         body: buildFormData(),
       }),
-      TELEGRAM_UPLOAD_TIMEOUT_MS
+      TELEGRAM_UPLOAD_TIMEOUT_MS,
+      2,
+      {
+        maxRetryAfterMs: UPLOAD_MAX_RETRY_AFTER_SEC * 1000 + 500,
+        retryBufferMs: 500,
+        deadlineMs,
+      }
     );
 
     const media = res.ok && data?.ok ? extractUploadedMedia(data.result) : null;
     if (!res.ok || !data?.ok || !media) {
+      const isRateLimited = res.status === 429 || data?.error_code === 429;
+      const retryAfterSeconds = isRateLimited
+        ? (extractRetryAfterSeconds(res, data) ?? 10)
+        : undefined;
       return {
         ok: false,
+        retryAfterSeconds,
         error: formatTelegramUploadError(res.status, data),
       };
     }
@@ -569,6 +623,14 @@ export async function mirrorImageToTelegramBackup(
       return copiedMedia.file_id;
     }
     if (!res.ok || !data?.ok) {
+      const isRateLimited = res.status === 429 || data?.error_code === 429;
+      if (isRateLimited) {
+        const retrySec = extractRetryAfterSeconds(res, data);
+        console.warn(
+          `[Telegram] Backup mirror hit 429 rate limit${retrySec ? ` (retry after ${retrySec}s)` : ''}; keeping primary upload successful.`
+        );
+        return undefined;
+      }
       console.warn(
         '[Telegram] Backup file_id mirror rejected, trying direct upload:',
         formatTelegramUploadError(res.status, data)

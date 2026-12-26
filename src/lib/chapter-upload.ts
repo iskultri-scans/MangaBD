@@ -11,6 +11,12 @@ export const WATERMARK_TIMEOUT_MS = 10_000; // 10s timeout for watermark + canva
 export const PAGE_STUCK_TIMEOUT_MS = 180_000; // 180s stuck-guard per page (across retries)
 export const ATTEMPT_FETCH_TIMEOUT_MS = 90_000; // 90s per-request fetch timeout (> 60s Vercel maxDuration)
 export const TIMEOUT_RETRY_DELAY_MS = 3_000; // 3s cooldown before retry after timeout-abort
+export const PACING_START_COUNT = 18; // Begin gentle spacing after 18 pages queued in a batch
+export const PACING_DELAY_MS = 1_600; // Subtle spacing to stay comfortably under ~20 msg/min
+export const RATE_LIMIT_PACING_MS = 2_600; // Slightly wider spacing once a 429 has been seen
+export const MAX_RATE_LIMIT_WAITS = 4; // Dedicated 429 auto-waits per page (separate from maxRetries)
+export const MIN_RATE_LIMIT_WAIT_SEC = 2;
+export const MAX_RATE_LIMIT_WAIT_SEC = 60;
 const MAX_CANVAS_DIMENSION = 8192;
 
 export interface PreparedPageImage {
@@ -333,6 +339,20 @@ function sleepWithSignal(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+export class RateLimitError extends Error {
+  readonly retryAfterSeconds: number;
+
+  constructor(message: string, retryAfterSeconds: number) {
+    super(message);
+    this.name = 'RateLimitError';
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export function isRateLimitError(err: unknown): err is RateLimitError {
+  return err instanceof RateLimitError;
+}
+
 export function isTimeoutError(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
   if (err.name === 'AbortError' || err.name === 'TimeoutError') return true;
@@ -364,8 +384,10 @@ export async function runPageUploadBatch(params: {
   ) => Promise<ChapterPage>;
   onPageSuccess?: (page: ChapterPage) => void;
   onPageFailure?: (failure: PageFailureInfo) => void;
+  onStatusChange?: (status: string | null) => void;
   concurrency?: number;
   maxRetries?: number;
+  maxRateLimitWaits?: number;
   pageTimeoutMs?: number;
   retryBaseDelayMs?: number;
   timeoutRetryDelayMs?: number;
@@ -375,8 +397,10 @@ export async function runPageUploadBatch(params: {
     uploadSingleAttempt,
     onPageSuccess,
     onPageFailure,
+    onStatusChange,
     concurrency = UPLOAD_CONCURRENCY,
     maxRetries = MAX_RETRIES,
+    maxRateLimitWaits = MAX_RATE_LIMIT_WAITS,
     pageTimeoutMs = PAGE_STUCK_TIMEOUT_MS,
     retryBaseDelayMs = 500,
     timeoutRetryDelayMs = TIMEOUT_RETRY_DELAY_MS,
@@ -385,47 +409,153 @@ export async function runPageUploadBatch(params: {
   const uploadedPages: ChapterPage[] = [];
   const failedPages: PageFailureInfo[] = [];
   let cursor = 0;
+  let dispatchedCount = 0;
+  let rateLimitUntilMs = 0;
+  let rateLimitSeen = false;
+  let activeRateLimitWaiters = 0;
+  let lastDispatchAtMs = 0;
+
+  const updateRateLimitStatus = (waitSeconds?: number) => {
+    if (!onStatusChange) return;
+    if (waitSeconds !== undefined && waitSeconds > 0) {
+      onStatusChange(`Telegram limit — waiting ${waitSeconds}s...`);
+    } else if (activeRateLimitWaiters === 0) {
+      onStatusChange(null);
+    }
+  };
+
+  const reservePacingWaitMs = (): number => {
+    const now = Date.now();
+    const shouldPace = dispatchedCount >= PACING_START_COUNT || rateLimitSeen;
+    if (!shouldPace) {
+      lastDispatchAtMs = now;
+      return 0;
+    }
+    const gapMs = rateLimitSeen ? RATE_LIMIT_PACING_MS : PACING_DELAY_MS;
+    const earliestNextMs = lastDispatchAtMs + gapMs;
+    const waitMs = Math.max(0, earliestNextMs - now);
+    lastDispatchAtMs = now + waitMs;
+    return waitMs;
+  };
 
   const processOneTask = async (task: { file: File; pageNumber: number }): Promise<void> => {
+    dispatchedCount += 1;
+
     const controller = new AbortController();
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+    let remainingStuckMs = pageTimeoutMs;
+    let activeStartMs: number | null = null;
+    let rejectStuckGuard: ((reason: Error) => void) | null = null;
 
     const stuckGuardPromise = new Promise<never>((_, reject) => {
+      rejectStuckGuard = reject;
+    });
+
+    const clearStuckTimer = () => {
+      if (timeoutHandle !== undefined) {
+        clearTimeout(timeoutHandle);
+        timeoutHandle = undefined;
+      }
+    };
+
+    const startStuckTimer = () => {
+      if (controller.signal.aborted) return;
+      clearStuckTimer();
+      activeStartMs = Date.now();
       timeoutHandle = setTimeout(() => {
         const timeoutErr = new Error(
           `timeout: Stuck-guard timed out after ${Math.round(pageTimeoutMs / 1000)}s`
         );
         controller.abort(timeoutErr);
-        reject(timeoutErr);
-      }, pageTimeoutMs);
-    });
+        rejectStuckGuard?.(timeoutErr);
+      }, Math.max(1_000, remainingStuckMs));
+    };
+
+    const pauseStuckTimer = () => {
+      if (activeStartMs !== null) {
+        remainingStuckMs = Math.max(1_000, remainingStuckMs - (Date.now() - activeStartMs));
+        activeStartMs = null;
+      }
+      clearStuckTimer();
+    };
+
+    // Sleep while keeping the 180s stuck-guard paused (used for 429 cooldown & pacing)
+    const sleepPaused = async (waitMs: number, isRateLimit: boolean): Promise<void> => {
+      if (waitMs <= 0) return;
+      pauseStuckTimer();
+      if (isRateLimit) {
+        activeRateLimitWaiters += 1;
+        updateRateLimitStatus(Math.max(1, Math.ceil(waitMs / 1000)));
+      }
+      try {
+        await sleepWithSignal(waitMs, controller.signal);
+      } finally {
+        if (isRateLimit) {
+          activeRateLimitWaiters = Math.max(0, activeRateLimitWaiters - 1);
+          updateRateLimitStatus();
+        }
+        startStuckTimer();
+      }
+    };
 
     const executeWithRetries = async (): Promise<ChapterPage> => {
       let lastError = new Error(`Page ${task.pageNumber} upload failed`);
+      let attempt = 0;
+      let rateLimitWaits = 0;
 
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      while (true) {
         if (controller.signal.aborted) {
           throw controller.signal.reason instanceof Error
             ? controller.signal.reason
             : new Error('timeout: Page upload aborted');
         }
+
+        // Wait out any shared 429 cooldown triggered by another worker
+        const sharedCooldownMs = Math.max(0, rateLimitUntilMs - Date.now());
+        if (sharedCooldownMs > 0) {
+          await sleepPaused(sharedCooldownMs, true);
+        }
+
+        // Apply gentle adaptive pacing on large chapters (18+ pages or after a 429)
+        const pacingWaitMs = reservePacingWaitMs();
+        if (pacingWaitMs > 0) {
+          await sleepPaused(pacingWaitMs, false);
+        }
+
         try {
           return await uploadSingleAttempt(task, controller.signal);
         } catch (err) {
           lastError = err instanceof Error ? err : new Error(String(err));
+
+          if (isRateLimitError(lastError) && rateLimitWaits < maxRateLimitWaits && !controller.signal.aborted) {
+            rateLimitWaits += 1;
+            rateLimitSeen = true;
+            const waitSec = Math.min(
+              MAX_RATE_LIMIT_WAIT_SEC,
+              Math.max(MIN_RATE_LIMIT_WAIT_SEC, Math.ceil(lastError.retryAfterSeconds) + 1)
+            );
+            const waitMs = waitSec * 1000;
+            rateLimitUntilMs = Math.max(rateLimitUntilMs, Date.now() + waitMs);
+            await sleepPaused(waitMs, true);
+            continue;
+          }
+
           if (attempt < maxRetries && !controller.signal.aborted) {
             const delayMs = isTimeoutError(lastError)
               ? timeoutRetryDelayMs
               : retryBaseDelayMs * (attempt + 1);
+            attempt += 1;
             await sleepWithSignal(delayMs, controller.signal);
+            continue;
           }
+
+          throw lastError;
         }
       }
-
-      throw lastError;
     };
 
     try {
+      startStuckTimer();
       const page = await Promise.race([executeWithRetries(), stuckGuardPromise]);
       uploadedPages.push(page);
       onPageSuccess?.(page);
@@ -438,9 +568,7 @@ export async function runPageUploadBatch(params: {
       failedPages.push(failure);
       onPageFailure?.(failure);
     } finally {
-      if (timeoutHandle !== undefined) {
-        clearTimeout(timeoutHandle);
-      }
+      clearStuckTimer();
     }
   };
 
@@ -453,6 +581,7 @@ export async function runPageUploadBatch(params: {
 
   const workerCount = Math.min(Math.max(1, concurrency), tasks.length);
   await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  onStatusChange?.(null);
 
   return { uploadedPages, failedPages };
 }

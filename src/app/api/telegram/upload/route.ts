@@ -110,6 +110,23 @@ export async function POST(request: NextRequest) {
 
       const result = await uploadImageToTelegram(file, filename, caption);
       if (!result.ok || !result.fileId) {
+        if (result.retryAfterSeconds !== undefined) {
+          const retryAfterSeconds = Math.max(1, Math.ceil(result.retryAfterSeconds));
+          return NextResponse.json(
+            {
+              ok: false,
+              error: `Failed on page ${pageNumber} (${file.name}): ${result.error}`,
+              retryAfterSeconds,
+              uploadedPages,
+            },
+            {
+              status: 429,
+              headers: {
+                'Retry-After': String(retryAfterSeconds),
+              },
+            }
+          );
+        }
         const isTimeout = Boolean(result.error && /timed out|timeout/i.test(result.error));
         return NextResponse.json(
           {

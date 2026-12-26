@@ -14,6 +14,7 @@ import {
   MAX_RETRIES,
   PAGE_STUCK_TIMEOUT_MS,
   UPLOAD_CONCURRENCY,
+  RateLimitError,
   preparePageImageForUpload,
   runPageUploadBatch,
   type PageFailureInfo,
@@ -49,6 +50,7 @@ export function ChapterManager({
   const [notifyTelegram, setNotifyTelegram] = useState(true);
   const [watermarkEnabled, setWatermarkEnabled] = useState(true);
   const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
+  const [uploadStatusNote, setUploadStatusNote] = useState<string | null>(null);
   const [failedPages, setFailedPages] = useState<PageFailureInfo[]>([]);
   const [adding, setAdding] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Chapter | null>(null);
@@ -100,6 +102,7 @@ export function ChapterManager({
     setUploadedPagesMap({});
     setFailedPages([]);
     setUploadProgress(null);
+    setUploadStatusNote(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
     fetchChapters(defaultOpenAdd);
   }, [mangaId, defaultOpenAdd, fetchChapters]);
@@ -124,6 +127,7 @@ export function ChapterManager({
 
     setAdding(true);
     setFailedPages([]);
+    setUploadStatusNote(null);
     try {
       const idToken = user ? await user.getIdToken() : null;
       if (!idToken) {
@@ -192,6 +196,7 @@ export function ChapterManager({
               let uploadData: {
                 ok?: boolean;
                 error?: string;
+                retryAfterSeconds?: number;
                 pages?: Array<{ fileId?: string; backupFileId?: string }>;
               } | null = null;
               let parseFailed = false;
@@ -210,6 +215,20 @@ export function ChapterManager({
                   (parseFailed && rawBody
                     ? `Non-JSON error response (${rawBody.slice(0, 100).replace(/\s+/g, ' ').trim()})`
                     : uploadRes.statusText || 'Server rejected upload');
+
+                if (uploadRes.status === 429) {
+                  const headerRetry = Number(uploadRes.headers.get('retry-after'));
+                  const retryAfterSeconds =
+                    typeof uploadData?.retryAfterSeconds === 'number' &&
+                    Number.isFinite(uploadData.retryAfterSeconds) &&
+                    uploadData.retryAfterSeconds > 0
+                      ? uploadData.retryAfterSeconds
+                      : Number.isFinite(headerRetry) && headerRetry > 0
+                        ? headerRetry
+                        : 10;
+                  throw new RateLimitError(`${statusLabel}: ${serverMsg}`, retryAfterSeconds);
+                }
+
                 throw new Error(`${statusLabel}: ${serverMsg}`);
               }
 
@@ -246,6 +265,9 @@ export function ChapterManager({
                 (a, b) => a.pageNumber - b.pageNumber
               )
             );
+          },
+          onStatusChange: (note) => {
+            setUploadStatusNote(note);
           },
         });
 
@@ -325,12 +347,14 @@ export function ChapterManager({
       setUploadedPagesMap({});
       setFailedPages([]);
       setUploadProgress(null);
+      setUploadStatusNote(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
       if (!defaultOpenAdd) setShowAddForm(false);
       fetchChapters(false);
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Failed to add chapter', 'error');
     } finally {
+      setUploadStatusNote(null);
       setAdding(false);
     }
   };
@@ -499,6 +523,12 @@ export function ChapterManager({
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
+              {uploadStatusNote && (
+                <p className="text-xs font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                  <Loader2 size={12} className="animate-spin shrink-0" />
+                  <span>{uploadStatusNote}</span>
+                </p>
+              )}
               <p className="text-xs text-[var(--text-secondary)]">
                 ছবি চ্যানেলে যেতে পারে, retry নিরাপদ। (Wait up to 90s/page on slow uploads.)
               </p>
