@@ -110,7 +110,7 @@ export function HeroBanner({ manga, loading = false }: HeroBannerProps) {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)] via-[#060608]/65 to-[#060608]/55"
         />
-        <div className="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 pb-14">
+        <div className="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 sm:pt-32 pb-14">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)] mb-3">
             Editorial Archive
           </p>
@@ -158,7 +158,7 @@ export function HeroBanner({ manga, loading = false }: HeroBannerProps) {
       onPointerLeave={handleStagePointerLeave}
     >
       {/* Full-Bleed Edge-to-Edge Cinematic Backdrop */}
-      <div className="relative w-full min-h-[62vh] sm:min-h-[70vh] lg:min-h-[74vh] max-h-[820px] flex flex-col justify-end bg-[#060608]">
+      <div className="relative w-full min-h-[62vh] sm:min-h-[68vh] lg:min-h-[74vh] lg:max-h-[820px] flex flex-col justify-end bg-[#060608]">
         {/* Clipped Backdrop & Watermark Layer (keeps desktop 3D cover plate free to break the bottom seam) */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {manga.map((m, i) => {
@@ -211,12 +211,12 @@ export function HeroBanner({ manga, loading = false }: HeroBannerProps) {
         </div>
 
         {/* Content Stage */}
-        <div className="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-24 sm:pt-28 pb-9 sm:pb-0">
+        <div className="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-24 sm:pt-28 lg:pt-32 pb-9 sm:pb-0">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             {/* Left Editorial Info & Actions */}
             <div className="lg:col-span-7 min-w-0 sm:pb-12 lg:pb-14">
               {/* Minimal Inline Search Trigger integrated cleanly into Hero */}
-              <form onSubmit={handleSearch} className="w-full max-w-[235px] sm:max-w-sm mb-5 sm:mb-7">
+              <form onSubmit={handleSearch} className="w-full max-w-[260px] sm:max-w-sm mb-5 sm:mb-7">
                 <div className="flex items-center rounded-full bg-white/[0.07] backdrop-blur-md border border-white/[0.12] px-3.5 h-10 focus-within:bg-white/[0.11] focus-within:border-white/30 transition-all">
                   <Search size={14} className="text-white/55 shrink-0" />
                   <input
@@ -237,8 +237,62 @@ export function HeroBanner({ manga, loading = false }: HeroBannerProps) {
                 </div>
               </form>
 
-              {/* Unboxed Editorial Kicker & Metadata */}
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs font-medium tracking-[0.12em] uppercase text-white/75 mb-3">
+              {/* Mobile / Tablet Compact 3D Collector Cover Plate + Metadata (non-overlapping) */}
+              <div className="flex lg:hidden items-end gap-4 sm:gap-6 mb-4 sm:mb-5">
+                <Link
+                  href={`/manga/${activeManga.slug}`}
+                  className="shrink-0 hero-3d-perspective rounded-xl focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                  aria-label={`Open ${activeManga.title}`}
+                >
+                  <div
+                    className="hero-3d-plate tactile-sheen relative w-[116px] min-[420px]:w-[130px] sm:w-[152px] rounded-xl overflow-hidden bg-[#121218]"
+                    style={{ aspectRatio: '2/3' }}
+                  >
+                    <Image
+                      key={`mobile-${activeManga.id}`}
+                      src={coverSrc}
+                      alt={activeManga.title}
+                      fill
+                      className="object-cover"
+                      unoptimized={true}
+                      priority={true}
+                      referrerPolicy="no-referrer"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        boxShadow:
+                          'inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -16px 32px rgba(0,0,0,0.26)',
+                      }}
+                    />
+                  </div>
+                </Link>
+
+                <div className="flex-1 min-w-0 pb-1 space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                    Featured
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-white/85">
+                    <span className="inline-flex items-center gap-1 font-mono-num text-white/95">
+                      <Star size={11} className="text-amber-400 fill-amber-400" />
+                      {activeManga.rating}
+                    </span>
+                    <span aria-hidden="true" className="text-white/30">·</span>
+                    <span className="font-mono-num">{activeManga.totalChapters} Ch.</span>
+                    <span aria-hidden="true" className="text-white/30">·</span>
+                    <span>{activeManga.language.toUpperCase()}</span>
+                  </div>
+                  {activeManga.genres.length > 0 && (
+                    <p className="text-xs text-white/65 line-clamp-2">
+                      {activeManga.genres.slice(0, 3).join(' / ')}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Desktop Unboxed Editorial Kicker & Metadata */}
+              <div className="hidden lg:flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium tracking-[0.12em] uppercase text-white/75 mb-3">
                 <span className="text-[var(--accent)] font-semibold">Featured</span>
                 <span aria-hidden="true" className="text-white/30">·</span>
                 <span className="inline-flex items-center gap-1 font-mono-num text-white/90">
@@ -251,8 +305,8 @@ export function HeroBanner({ manga, loading = false }: HeroBannerProps) {
                 <span>{activeManga.language.toUpperCase()}</span>
                 {activeManga.genres.length > 0 && (
                   <>
-                    <span aria-hidden="true" className="text-white/30 hidden sm:inline">·</span>
-                    <span className="hidden sm:inline text-white/65 normal-case tracking-normal">
+                    <span aria-hidden="true" className="text-white/30">·</span>
+                    <span className="text-white/65 normal-case tracking-normal">
                       {activeManga.genres.slice(0, 2).join(' / ')}
                     </span>
                   </>
