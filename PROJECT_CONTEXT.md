@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — MangaBD
 
-> **Status:** Round 18 Complete (Dynamic 1200×630 OG Share Cards)  
+> **Status:** Round 19 Complete (Hero/Trending/Detail Cover Priority Cleanup)  
 > **Last Updated:** 2026-12-26  
 > **Owner:** Mehedi  
 > **Role Structure:** PM (external AI) → Lead Engineer (codebase agent)
@@ -235,6 +235,7 @@
 - **2026-12-26 (Round 16 — Smart 429 Auto-Retry & Pacing):** Added server-side Telegram `429` auto-retry (`retry_after <= 15s`, wait `retry_after + 0.5s` inside 52s route budget), proper HTTP `429` response with `Retry-After` & `retryAfterSeconds`, non-blocking backup mirror `429` handling, client-side adaptive pacing after 18 pages (or after a `429`), shared cross-worker `429` cooldown (`retryAfterSeconds + 1s`, safe clamped) with paused `180s` stuck-guard timer, and calm UI wait indicator in `ChapterManager.tsx`.
 - **2026-12-26 (Round 17 — Premium Telegram Broadcast Poster Cards):** Upgraded chapter and new-series Telegram broadcasts to native `sendPhoto` + HTML `<blockquote>` cards with safe escaping, 1024-char caption fitting, hashtags, canonical `site-url.ts` URLs, dual-row inline keyboards (`📖 এখনই পড়ুন` + `📚 সব চ্যাপ্টার`), single-button manga cards (`📚 বিস্তারিত দেখুন ও পড়ুন`), server-side Firestore metadata auto-enrichment in `/api/telegram/broadcast`, and automatic `sendPhoto → sendMessage` fallback.
 - **2026-12-26 (Round 18 — Dynamic 1200×630 OG Share Cards):** Added built-in `next/og` `ImageResponse` cards for root (`/`), series (`/manga/[slug]`), and chapter reader (`/read/[slug]/[chapter]`) using Deep Ink `#060608` + Surgical Crimson `#E11D48`, rounded cover poster with 3.5s safe fetch & monogram fallback, English-safe Satori typography, and server `generateMetadata` wrappers without touching reader `page.tsx`, Telegram routes, or `firestore.rules`.
+- **2026-12-26 (Round 19 — Hero/Trending/Detail Cover Priority Fix):** Verified and hardened `coverImage` priority on front poster plates across `HeroBanner.tsx`, `TrendingSection.tsx`, and `MangaDetail.tsx` with `.trim()` guards, removed redundant `backdropSrc` fallback expression, and keyed the hero 3D plate `<Image>` by `activeManga.id`; backdrops remain `bannerImage || coverImage`.
 
 ### Changelog
 - **2026-11-17:** Implemented Telegram CDN upload, streaming image proxy, account linking (token + webhook), targeted broadcast APIs, and UI integrations (`TelegramConnectCard`, `ChapterManager`, `MangaReaderModal`).
@@ -281,3 +282,4 @@
 - **2026-12-26 (Round 18 — Dynamic 1200×630 OG Share Cards):**
   - **Shared Renderer (`src/lib/og.tsx`):** Built Deep Ink `#060608` + Surgical Crimson `#E11D48` Satori card generator, safe JPEG/PNG/GIF cover fetcher (3.5s timeout, 3MB cap, monogram fallback so routes never 500), and Firestore metadata lookup (`Client → Admin → Demo`).
   - **OG Routes & Metadata:** Added `src/app/opengraph-image.tsx`, `src/app/manga/[slug]/opengraph-image.tsx`, `src/app/read/[slug]/[chapter]/opengraph-image.tsx`, and server `src/app/read/[slug]/[chapter]/layout.tsx` `generateMetadata`; updated `src/app/layout.tsx` and `src/app/manga/[slug]/page.tsx` to reference dynamic 1200×630 PNG cards with Bengali+English descriptions and `summary_large_image`. Reader `page.tsx`, `ChapterEndCap`, `ChapterReviewSection`, `/api/telegram/**`, `firestore.rules`, and `ChapterManager.tsx` remain untouched.
+- **2026-12-26 (Round 19 — Cover Priority Cleanup):** Confirmed `HeroBanner.tsx`, `TrendingSection.tsx`, and `MangaDetail.tsx` already prioritized `coverImage` over `bannerImage`; cleaned up redundant `backdropSrc` in `HeroBanner.tsx` (lines 149–150, 364–365), added `key={activeManga.id}` on the hero 3D plate `<Image>`, and added `.trim()` + safe `bannerImage` fallback (only when `coverImage` is empty) in `HeroBanner.tsx`, `TrendingSection.tsx` (line 110), and `MangaDetail.tsx` (lines 59–60). Zero layout, CSS, API, reader, or `firestore.rules` edits.

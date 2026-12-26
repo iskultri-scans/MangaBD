@@ -107,7 +107,7 @@ export function TrendingSection({ manga, loading = false }: TrendingSectionProps
                     style={{ aspectRatio: '2/3' }}
                   >
                     <Image
-                      src={m.coverImage || FALLBACK_COVER_ASSET.src}
+                      src={m.coverImage?.trim() || m.bannerImage?.trim() || FALLBACK_COVER_ASSET.src}
                       alt={m.title}
                       fill
                       className="object-cover"

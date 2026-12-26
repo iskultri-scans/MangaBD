@@ -56,8 +56,8 @@ export function MangaDetail({ manga }: MangaDetailProps) {
       latestChapter.pages.length > 0
   );
 
-  const backdropSrc = manga.bannerImage || manga.coverImage || FALLBACK_COVER_ASSET.src;
-  const coverSrc = manga.coverImage || FALLBACK_COVER_ASSET.src;
+  const backdropSrc = manga.bannerImage?.trim() || manga.coverImage?.trim() || FALLBACK_COVER_ASSET.src;
+  const coverSrc = manga.coverImage?.trim() || manga.bannerImage?.trim() || FALLBACK_COVER_ASSET.src;
 
   return (
     <div className="w-full overflow-x-clip">

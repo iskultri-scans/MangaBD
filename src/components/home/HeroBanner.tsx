@@ -146,8 +146,8 @@ export function HeroBanner({ manga, loading = false }: HeroBannerProps) {
 
   const activeManga = manga[safeCurrent];
   const activeBookmarked = isBookmarked(activeManga.id);
-  const coverSrc = activeManga.coverImage || activeManga.bannerImage || FALLBACK_COVER_ASSET.src;
-  const backdropSrc = activeManga.bannerImage || activeManga.coverImage || FALLBACK_COVER_ASSET.src;
+  const coverSrc =
+    activeManga.coverImage?.trim() || activeManga.bannerImage?.trim() || FALLBACK_COVER_ASSET.src;
   const slideIndexLabel = String(safeCurrent + 1).padStart(2, '0');
 
   return (
@@ -163,7 +163,7 @@ export function HeroBanner({ manga, loading = false }: HeroBannerProps) {
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {manga.map((m, i) => {
             const isActive = i === safeCurrent;
-            const bg = m.bannerImage || m.coverImage || FALLBACK_COVER_ASSET.src;
+            const bg = m.bannerImage?.trim() || m.coverImage?.trim() || FALLBACK_COVER_ASSET.src;
             return (
               <div
                 key={m.id}
@@ -362,7 +362,8 @@ export function HeroBanner({ manga, loading = false }: HeroBannerProps) {
                   style={{ aspectRatio: '2/3' }}
                 >
                   <Image
-                    src={coverSrc || backdropSrc}
+                    key={activeManga.id}
+                    src={coverSrc}
                     alt={activeManga.title}
                     fill
                     className="object-cover"
