@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — MangaBD
 
-> **Status:** Round 17 Complete (Premium Telegram Broadcast Poster Cards)  
+> **Status:** Round 18 Complete (Dynamic 1200×630 OG Share Cards)  
 > **Last Updated:** 2026-12-26  
 > **Owner:** Mehedi  
 > **Role Structure:** PM (external AI) → Lead Engineer (codebase agent)
@@ -234,6 +234,7 @@
 - **2026-12-26 (Round 15 — Telegram WebP Upload 200 Response Hotfix):** Fixed `Telegram upload failed (200)` on `.webp` uploads by adding `disable_content_type_detection: 'true'` on `sendDocument`, extracting `file_id` across `document`, `sticker`, `animation`, and largest `photo` in both upload and backup mirror helpers, and surfacing real `error_code`, `description`, and diagnostic keys when no `file_id` is returned.
 - **2026-12-26 (Round 16 — Smart 429 Auto-Retry & Pacing):** Added server-side Telegram `429` auto-retry (`retry_after <= 15s`, wait `retry_after + 0.5s` inside 52s route budget), proper HTTP `429` response with `Retry-After` & `retryAfterSeconds`, non-blocking backup mirror `429` handling, client-side adaptive pacing after 18 pages (or after a `429`), shared cross-worker `429` cooldown (`retryAfterSeconds + 1s`, safe clamped) with paused `180s` stuck-guard timer, and calm UI wait indicator in `ChapterManager.tsx`.
 - **2026-12-26 (Round 17 — Premium Telegram Broadcast Poster Cards):** Upgraded chapter and new-series Telegram broadcasts to native `sendPhoto` + HTML `<blockquote>` cards with safe escaping, 1024-char caption fitting, hashtags, canonical `site-url.ts` URLs, dual-row inline keyboards (`📖 এখনই পড়ুন` + `📚 সব চ্যাপ্টার`), single-button manga cards (`📚 বিস্তারিত দেখুন ও পড়ুন`), server-side Firestore metadata auto-enrichment in `/api/telegram/broadcast`, and automatic `sendPhoto → sendMessage` fallback.
+- **2026-12-26 (Round 18 — Dynamic 1200×630 OG Share Cards):** Added built-in `next/og` `ImageResponse` cards for root (`/`), series (`/manga/[slug]`), and chapter reader (`/read/[slug]/[chapter]`) using Deep Ink `#060608` + Surgical Crimson `#E11D48`, rounded cover poster with 3.5s safe fetch & monogram fallback, English-safe Satori typography, and server `generateMetadata` wrappers without touching reader `page.tsx`, Telegram routes, or `firestore.rules`.
 
 ### Changelog
 - **2026-11-17:** Implemented Telegram CDN upload, streaming image proxy, account linking (token + webhook), targeted broadcast APIs, and UI integrations (`TelegramConnectCard`, `ChapterManager`, `MangaReaderModal`).
@@ -277,3 +278,6 @@
 - **2026-12-26 (Round 17 — Premium Telegram Broadcast Poster Cards):**
   - **Formatter & Fallback (`src/lib/telegram.ts`):** Added `toPublicTelegramUrl()` (via `site-url.ts`), safe Unicode hashtags (`#MangaBD` + series/genre), structured `chapter` / `manga` / `announcement` HTML `<blockquote>` templates, progressive pre-escape caption truncation (`<= 1024` chars for `sendPhoto`), `buildTelegramReplyMarkup()` inline keyboards, and automatic `sendPhoto → sendMessage` fallback (excluding `403` blocked).
   - **Routes & Caller (`src/app/api/telegram/broadcast/route.ts`, `src/app/api/telegram/notify/route.ts`, `src/app/admin/manga/add/page.tsx`):** Auto-enriched chapter broadcasts from Firestore `manga/{mangaId}` (`coverImage`, `titleBn`, `genres`, `slug`) without modifying `ChapterManager.tsx`, normalized `/read` & `/manga` URLs via `absoluteUrl()`, and passed full manga metadata on new series publish. Upload/storage/429 retry, `firestore.rules`, and reader files remain untouched.
+- **2026-12-26 (Round 18 — Dynamic 1200×630 OG Share Cards):**
+  - **Shared Renderer (`src/lib/og.tsx`):** Built Deep Ink `#060608` + Surgical Crimson `#E11D48` Satori card generator, safe JPEG/PNG/GIF cover fetcher (3.5s timeout, 3MB cap, monogram fallback so routes never 500), and Firestore metadata lookup (`Client → Admin → Demo`).
+  - **OG Routes & Metadata:** Added `src/app/opengraph-image.tsx`, `src/app/manga/[slug]/opengraph-image.tsx`, `src/app/read/[slug]/[chapter]/opengraph-image.tsx`, and server `src/app/read/[slug]/[chapter]/layout.tsx` `generateMetadata`; updated `src/app/layout.tsx` and `src/app/manga/[slug]/page.tsx` to reference dynamic 1200×630 PNG cards with Bengali+English descriptions and `summary_large_image`. Reader `page.tsx`, `ChapterEndCap`, `ChapterReviewSection`, `/api/telegram/**`, `firestore.rules`, and `ChapterManager.tsx` remain untouched.

@@ -60,10 +60,10 @@ export const metadata: Metadata = {
     siteName: 'MangaBD',
     images: [
       {
-        url: '/og-default.png',
+        url: '/opengraph-image',
         width: 1200,
         height: 630,
-        alt: 'MangaBD - Manga Directory & Reader Hub',
+        alt: 'MangaBD — Discover, Track & Read Manga Free',
       },
     ],
   },
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'MangaBD — Discover, Track & Read Manga',
     description: 'Browse trending manga, track chapters, and receive instant Telegram alerts.',
-    images: ['/og-default.png'],
+    images: ['/opengraph-image'],
   },
   icons: {
     icon: [

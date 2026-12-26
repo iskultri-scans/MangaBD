@@ -81,14 +81,6 @@ async function getMangaForServer(slug: string): Promise<{ manga: Manga; docId: s
   return null;
 }
 
-// ─── Helper: absolute URL for OG images ─────────────────────────────
-
-function ensureAbsoluteUrl(url: string | undefined): string {
-  if (!url) return `${SITE_URL}/og-default.png`;
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  return `${SITE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
-}
-
 // ─── Generate dynamic metadata for OG previews ──────────────────────
 
 export async function generateMetadata({
@@ -108,10 +100,13 @@ export async function generateMetadata({
 
   const manga = result.manga;
   const title = manga.title || 'Manga';
-  const description = manga.description || `Read ${title} on MangaBD — Discover and track your favorite manga series.`;
-  const coverImage = ensureAbsoluteUrl(manga.coverImage);
-  const pageUrl = `${SITE_URL}/manga/${slug}`;
   const titleBn = manga.titleBn;
+  const synopsis = (manga.description || '').replace(/\s+/g, ' ').trim();
+  const description = synopsis
+    ? `${synopsis.slice(0, 140)}${synopsis.length > 140 ? '…' : ''} — পড়ুন MangaBD-তে।`
+    : `${title} পড়ুন বিনামূল্যে MangaBD-তে — Discover, track, and read on MangaBD.`;
+  const pageUrl = `${SITE_URL}/manga/${encodeURIComponent(slug)}`;
+  const ogImageUrl = `${pageUrl}/opengraph-image`;
 
   return {
     title: `${title} — MangaBD`,
@@ -126,10 +121,10 @@ export async function generateMetadata({
       siteName: 'MangaBD',
       images: [
         {
-          url: coverImage,
+          url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: title,
+          alt: `${title} — MangaBD`,
         },
       ],
       type: 'article',
@@ -137,9 +132,9 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: titleBn ? `${title} (${titleBn})` : title,
+      title: titleBn ? `${title} (${titleBn}) — MangaBD` : `${title} — MangaBD`,
       description: description.slice(0, 200),
-      images: [coverImage],
+      images: [ogImageUrl],
     },
   };
 }
