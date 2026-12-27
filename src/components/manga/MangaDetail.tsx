@@ -199,7 +199,11 @@ export function MangaDetail({ manga }: MangaDetailProps) {
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 mb-6">
               {primaryChapter && primaryHasPages ? (
                 <Link
-                  href={`/read/${encodeURIComponent(manga.slug)}/${primaryChapter.chapterNumber}`}
+                  href={`/read/${encodeURIComponent(manga.slug)}/${primaryChapter.chapterNumber}${
+                    isContinuing && history?.lastPage && history.lastPage > 1
+                      ? `?page=${history.lastPage}`
+                      : ''
+                  }`}
                   className="btn-accent tactile-sheen inline-flex items-center gap-2 px-6 py-3 min-h-[46px] text-sm font-semibold"
                 >
                   <Play size={14} className="fill-white" />

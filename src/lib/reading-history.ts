@@ -226,7 +226,9 @@ export function saveReadingProgress(input: SaveReadingProgressInput): ReadingHis
 
   const map = readHistoryMap();
   const prev = map[slug];
-  const totalPages = normalizePositiveInt(input.totalPages) ?? prev?.totalPages;
+  const isSameChapter = prev?.lastChapterNumber === chapterNumber;
+  const totalPages =
+    normalizePositiveInt(input.totalPages) ?? (isSameChapter ? prev?.totalPages : undefined);
   const clampedPage = totalPages ? Math.min(page, totalPages) : page;
   const nextCover = sanitizeCoverImage(input.coverImage) || prev?.coverImage || '';
   const nextBanglaTitle = input.banglaTitle?.trim() || prev?.banglaTitle;

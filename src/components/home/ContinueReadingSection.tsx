@@ -131,9 +131,10 @@ export function ContinueReadingSection() {
         className="deck-perspective flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 -mx-5 px-5 scroll-px-5 sm:mx-0 sm:px-0 sm:scroll-px-0"
       >
         {items.map((entry) => {
+          const pageQuery = entry.lastPage && entry.lastPage > 1 ? `?page=${entry.lastPage}` : '';
           const readHref = `/read/${encodeURIComponent(entry.slug)}/${encodeURIComponent(
             String(entry.lastChapterNumber)
-          )}`;
+          )}${pageQuery}`;
           const coverSrc = entry.coverImage || FALLBACK_COVER_ASSET.src;
           const hasPageProgress = Boolean(entry.lastPage && entry.totalPages && entry.totalPages > 0);
           const progressPct = hasPageProgress

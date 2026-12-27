@@ -37,6 +37,8 @@ interface ReaderPageProps {
   mangaTitle: string;
   chapterNumber: number;
   onVisible: (index: number) => void;
+  onImageSettled?: (index: number) => void;
+  eager?: boolean;
   index: number;
   canvasHex: string;
 }
@@ -72,6 +74,8 @@ function ReaderPageImage({
   mangaTitle,
   chapterNumber,
   onVisible,
+  onImageSettled,
+  eager = false,
   index,
   canvasHex,
 }: ReaderPageProps) {
@@ -111,8 +115,9 @@ function ReaderPageImage({
     const img = imgRef.current;
     if (img && img.complete && img.naturalWidth > 0) {
       setStatus('loaded');
+      onImageSettled?.(index);
     }
-  }, [src]);
+  }, [src, index, onImageSettled]);
 
   const handleRetry = () => {
     setStatus('loading');
@@ -123,6 +128,7 @@ function ReaderPageImage({
     <figure
       ref={figureRef}
       data-page-index={index}
+      data-page={page.pageNumber}
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
       className="relative w-full m-0 p-0 border-0 rounded-none leading-[0] select-none"
@@ -162,13 +168,16 @@ function ReaderPageImage({
             key={`${page.fileId}-${retryCount}`}
             src={src}
             alt={`${mangaTitle} Chapter ${chapterNumber} — Page ${page.pageNumber}`}
-            loading={index < 2 ? 'eager' : 'lazy'}
+            loading={index < 2 || eager ? 'eager' : 'lazy'}
             decoding="async"
-            fetchPriority={index === 0 ? 'high' : 'auto'}
+            fetchPriority={index === 0 || eager ? 'high' : 'auto'}
             draggable={false}
             onContextMenu={(e) => e.preventDefault()}
             onDragStart={(e) => e.preventDefault()}
-            onLoad={() => setStatus('loaded')}
+            onLoad={() => {
+              setStatus('loaded');
+              onImageSettled?.(index);
+            }}
             onError={() => setStatus('error')}
             className={`protected-page-img block w-full m-0 p-0 border-0 rounded-none select-none ${
               status === 'loading' ? 'h-0 overflow-hidden opacity-0' : 'h-auto opacity-100'
@@ -204,10 +213,19 @@ export default function ChapterReaderPage() {
   const [jumpOpen, setJumpOpen] = useState(false);
   const [settings, setSettings] = useState<ReaderSettings>(DEFAULT_READER_SETTINGS);
   const [settingsReady, setSettingsReady] = useState(false);
+  const [resumeTargetIdx, setResumeTargetIdx] = useState<number | null>(null);
+  const [resumePillPage, setResumePillPage] = useState<number | null>(null);
 
   const preloadedFileIds = useRef<Set<string>>(new Set());
   const pointerDownRef = useRef<{ x: number; y: number; time: number; multi: boolean } | null>(null);
   const activePointersRef = useRef<Set<number>>(new Set());
+  const hasMovedPageRef = useRef(false);
+  const isResumingRef = useRef(false);
+  const resumeTargetIdxRef = useRef<number | null>(null);
+  const resumeHandledKeyRef = useRef<string | null>(null);
+  const resumeTimersRef = useRef<number[]>([]);
+  const resumeRafRef = useRef<number | null>(null);
+  const pillTimerRef = useRef<number | null>(null);
 
   // Load persisted reader settings after mount (hydration-safe)
   useEffect(() => {
@@ -348,19 +366,85 @@ export default function ChapterReaderPage() {
     }
   }, [currentPageIdx, pages]);
 
+  const clearResumeTimers = useCallback(() => {
+    for (const id of resumeTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    resumeTimersRef.current = [];
+    if (resumeRafRef.current !== null) {
+      window.cancelAnimationFrame(resumeRafRef.current);
+      resumeRafRef.current = null;
+    }
+  }, []);
+
+  const scrollToPageIndex = useCallback((idx: number) => {
+    if (typeof document === 'undefined') return;
+    const el = document.querySelector(`[data-page-index="${idx}"]`) as HTMLElement | null;
+    if (!el) return;
+    const headerOffset = 56;
+    const targetTop = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
+    window.scrollTo({ top: targetTop, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
   const handlePageVisible = useCallback((idx: number) => {
+    if (isResumingRef.current) return;
     setCurrentPageIdx((prev) => (prev === idx ? prev : idx));
   }, []);
 
-  const hasMovedPageRef = useRef(false);
+  const handleImageSettled = useCallback(
+    (idx: number) => {
+      const targetIdx = resumeTargetIdxRef.current;
+      if (!isResumingRef.current || targetIdx === null || idx > targetIdx) return;
+      if (resumeRafRef.current !== null) {
+        window.cancelAnimationFrame(resumeRafRef.current);
+      }
+      resumeRafRef.current = window.requestAnimationFrame(() => {
+        resumeRafRef.current = null;
+        if (isResumingRef.current && resumeTargetIdxRef.current === targetIdx) {
+          scrollToPageIndex(targetIdx);
+        }
+      });
+    },
+    [scrollToPageIndex]
+  );
 
-  useEffect(() => {
-    hasMovedPageRef.current = false;
-  }, [slug, activeChapter?.chapterNumber]);
-
-  // Mark chapter as read immediately when opened (localStorage-first, $0 Firestore cost)
+  // Initialize reading history & auto-resume once per (slug, chapterNumber)
   useEffect(() => {
     if (!manga || !activeChapter || manga.isAdult) return;
+
+    const key = `${slug}:${activeChapter.chapterNumber}`;
+    if (resumeHandledKeyRef.current === key) return;
+    resumeHandledKeyRef.current = key;
+
+    hasMovedPageRef.current = false;
+    clearResumeTimers();
+    if (pillTimerRef.current !== null) {
+      window.clearTimeout(pillTimerRef.current);
+      pillTimerRef.current = null;
+    }
+
+    // Read target page from URL (?page=<n>) first, then saved localStorage history
+    let urlPage: number | null = null;
+    try {
+      const rawParam = new URLSearchParams(window.location.search).get('page');
+      const parsed = rawParam ? Number(rawParam) : NaN;
+      if (Number.isInteger(parsed) && parsed > 1) {
+        urlPage = parsed;
+      }
+    } catch {
+      urlPage = null;
+    }
+
+    const existing = getMangaHistory(slug);
+    const savedPage =
+      existing &&
+      existing.lastChapterNumber === activeChapter.chapterNumber &&
+      typeof existing.lastPage === 'number' &&
+      existing.lastPage > 1
+        ? existing.lastPage
+        : null;
+
+    // Mark chapter read without losing saved lastPage for the same chapter
     markChapterRead({
       slug,
       title: manga.title,
@@ -370,16 +454,130 @@ export default function ChapterReaderPage() {
       chapterTitle: activeChapter.title,
       totalPages: pages.length > 0 ? pages.length : undefined,
     });
-  }, [manga, activeChapter, slug, pages.length]);
 
-  // Debounced page progress persistence during scrolling
+    if (pages.length === 0) {
+      setResumeTargetIdx(null);
+      setResumePillPage(null);
+      return;
+    }
+
+    const candidatePage = urlPage ?? savedPage;
+    const targetPage =
+      candidatePage !== null ? Math.min(Math.round(candidatePage), pages.length) : null;
+
+    if (!targetPage || targetPage <= 1) {
+      isResumingRef.current = false;
+      resumeTargetIdxRef.current = null;
+      setResumeTargetIdx(null);
+      setResumePillPage(null);
+      return;
+    }
+
+    const targetIdx = targetPage - 1;
+    isResumingRef.current = true;
+    resumeTargetIdxRef.current = targetIdx;
+    setResumeTargetIdx(targetIdx);
+    setCurrentPageIdx(targetIdx);
+    setResumePillPage(targetPage);
+
+    const stopResuming = (userInitiated: boolean) => {
+      clearResumeTimers();
+      isResumingRef.current = false;
+      resumeTargetIdxRef.current = null;
+      if (userInitiated) {
+        hasMovedPageRef.current = true;
+      }
+      removeInteractionListeners();
+    };
+
+    const onUserInteract = (e: Event) => {
+      if (e.type === 'pointerdown') {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('[data-resume-pill="true"]')) return;
+      }
+      if (e.type === 'keydown') {
+        const keyEvent = e as KeyboardEvent;
+        if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(keyEvent.key)) {
+          return;
+        }
+      }
+      stopResuming(true);
+    };
+
+    const removeInteractionListeners = () => {
+      window.removeEventListener('wheel', onUserInteract);
+      window.removeEventListener('touchstart', onUserInteract);
+      window.removeEventListener('pointerdown', onUserInteract);
+      window.removeEventListener('keydown', onUserInteract);
+    };
+
+    window.addEventListener('wheel', onUserInteract, { passive: true });
+    window.addEventListener('touchstart', onUserInteract, { passive: true });
+    window.addEventListener('pointerdown', onUserInteract, { passive: true });
+    window.addEventListener('keydown', onUserInteract);
+
+    // Initial jump + gentle settling retries for lazy-loaded webtoon image expansion
+    resumeRafRef.current = window.requestAnimationFrame(() => {
+      resumeRafRef.current = null;
+      if (isResumingRef.current && resumeTargetIdxRef.current === targetIdx) {
+        scrollToPageIndex(targetIdx);
+      }
+    });
+
+    const retryDelays = [160, 420, 850, 1450, 2300];
+    for (const delay of retryDelays) {
+      resumeTimersRef.current.push(
+        window.setTimeout(() => {
+          if (isResumingRef.current && resumeTargetIdxRef.current === targetIdx) {
+            scrollToPageIndex(targetIdx);
+          }
+        }, delay)
+      );
+    }
+
+    resumeTimersRef.current.push(
+      window.setTimeout(() => {
+        stopResuming(false);
+      }, 3200)
+    );
+
+    pillTimerRef.current = window.setTimeout(() => {
+      setResumePillPage(null);
+      pillTimerRef.current = null;
+    }, 4000);
+
+    return () => {
+      removeInteractionListeners();
+      clearResumeTimers();
+      if (pillTimerRef.current !== null) {
+        window.clearTimeout(pillTimerRef.current);
+        pillTimerRef.current = null;
+      }
+      if (!hasMovedPageRef.current && resumeHandledKeyRef.current === key) {
+        resumeHandledKeyRef.current = null;
+      }
+    };
+  }, [manga, activeChapter, slug, pages.length, clearResumeTimers, scrollToPageIndex]);
+
+  // Reset resume guard when chapter changes before manga reloads
+  useEffect(() => {
+    return () => {
+      clearResumeTimers();
+      isResumingRef.current = false;
+      resumeTargetIdxRef.current = null;
+    };
+  }, [slug, chapterParam, clearResumeTimers]);
+
+  // Debounced page progress persistence during scrolling (never overwrites during resume)
   useEffect(() => {
     if (!manga || !activeChapter || manga.isAdult || pages.length === 0) return;
+    if (isResumingRef.current) return;
     if (currentPageIdx > 0) {
       hasMovedPageRef.current = true;
     }
     const pageNumber = currentPageIdx + 1;
     const timer = window.setTimeout(() => {
+      if (isResumingRef.current) return;
       if (currentPageIdx === 0 && !hasMovedPageRef.current) {
         const existing = getMangaHistory(slug);
         if (
@@ -404,6 +602,42 @@ export default function ChapterReaderPage() {
 
     return () => window.clearTimeout(timer);
   }, [manga, activeChapter, slug, currentPageIdx, pages.length]);
+
+  const handleStartFromPageOne = useCallback(() => {
+    clearResumeTimers();
+    isResumingRef.current = false;
+    resumeTargetIdxRef.current = null;
+    hasMovedPageRef.current = true;
+    setResumeTargetIdx(null);
+    setResumePillPage(null);
+    setCurrentPageIdx(0);
+    if (pillTimerRef.current !== null) {
+      window.clearTimeout(pillTimerRef.current);
+      pillTimerRef.current = null;
+    }
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('page')) {
+        url.searchParams.delete('page');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch {
+      // Ignore history API errors
+    }
+    if (manga && activeChapter && pages.length > 0) {
+      saveReadingProgress({
+        slug,
+        title: manga.title,
+        banglaTitle: manga.titleBn,
+        coverImage: manga.coverImage,
+        chapterNumber: activeChapter.chapterNumber,
+        chapterTitle: activeChapter.title,
+        page: 1,
+        totalPages: pages.length,
+      });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeChapter, clearResumeTimers, manga, pages.length, slug]);
 
   // Safe center-tap chrome toggle (ignores scrolling, pinch-zoom, long-press, and interactive elements)
   const handleReaderPointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
@@ -702,6 +936,10 @@ export default function ChapterReaderPage() {
                   mangaTitle={manga.title}
                   chapterNumber={activeChapter.chapterNumber}
                   onVisible={handlePageVisible}
+                  onImageSettled={handleImageSettled}
+                  eager={
+                    resumeTargetIdx !== null && Math.abs(index - resumeTargetIdx) <= 2
+                  }
                   index={index}
                   canvasHex={canvasHex}
                 />
@@ -907,6 +1145,39 @@ export default function ChapterReaderPage() {
           )}
         </div>
       </nav>
+
+      {/* Auto-Resume Floating Status Pill (auto-hides after 4s) */}
+      {resumePillPage !== null && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-reader-chrome="true"
+          data-resume-pill="true"
+          className="fixed inset-x-0 z-50 px-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] flex justify-center pointer-events-none"
+        >
+          <div
+            className="pointer-events-auto inline-flex items-center gap-2.5 pl-3.5 pr-2 py-1.5 rounded-full text-xs text-zinc-100"
+            style={{
+              background: 'rgba(10, 10, 14, 0.9)',
+              backdropFilter: 'blur(20px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(20px) saturate(140%)',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              boxShadow: '0 12px 36px -10px rgba(0, 0, 0, 0.72)',
+            }}
+          >
+            <span className="font-medium whitespace-nowrap">
+              Resumed at Page <span className="font-mono-num font-bold text-[#FB7185]">{resumePillPage}</span>
+            </span>
+            <button
+              type="button"
+              onClick={handleStartFromPageOne}
+              className="px-2.5 min-h-[28px] rounded-full text-[11px] font-semibold bg-white/[0.1] hover:bg-[#E11D48] text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Start from Page 1
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Sheets */}
       <ReaderSettingsSheet
