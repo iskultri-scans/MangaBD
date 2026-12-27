@@ -12,6 +12,12 @@ import { AdultBadge } from './AdultBadge';
 import { useBookmarks } from '@/context/BookmarkContext';
 import { formatRelativeTime, formatDate } from '@/lib/utils';
 import { FALLBACK_COVER_ASSET } from '@/lib/assets';
+import {
+  READING_HISTORY_EVENT,
+  READING_HISTORY_STORAGE_KEY,
+  getMangaHistory,
+  type ReadingHistoryEntry,
+} from '@/lib/reading-history';
 import type { Manga, Chapter } from '@/lib/firestore';
 
 interface MangaDetailProps {
@@ -27,26 +33,51 @@ export function MangaDetail({ manga }: MangaDetailProps) {
   const { isBookmarked, toggleBookmark } = useBookmarks();
   const bookmarked = isBookmarked(manga.id);
   const [mounted, setMounted] = useState(false);
+  const [history, setHistory] = useState<ReadingHistoryEntry | null>(null);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    const sync = () => {
+      setHistory(getMangaHistory(manga.slug));
+    };
+    sync();
 
-  const { firstChapter, latestChapter } = useMemo<{
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === READING_HISTORY_STORAGE_KEY) {
+        sync();
+      }
+    };
+
+    window.addEventListener(READING_HISTORY_EVENT, sync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(READING_HISTORY_EVENT, sync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [manga.slug]);
+
+  const { firstChapter, latestChapter, resumeChapter } = useMemo<{
     firstChapter: Chapter | null;
     latestChapter: Chapter | null;
+    resumeChapter: Chapter | null;
   }>(() => {
     if (!manga.chapters || manga.chapters.length === 0) {
-      return { firstChapter: null, latestChapter: null };
+      return { firstChapter: null, latestChapter: null, resumeChapter: null };
     }
     const sorted = [...manga.chapters].sort((a, b) => a.chapterNumber - b.chapterNumber);
+    const matchedResume =
+      history !== null
+        ? sorted.find((ch) => ch.chapterNumber === history.lastChapterNumber) || null
+        : null;
     return {
       firstChapter: sorted[0],
       latestChapter: sorted[sorted.length - 1],
+      resumeChapter: matchedResume,
     };
-  }, [manga.chapters]);
+  }, [manga.chapters, history]);
 
-  const primaryChapter = firstChapter;
+  const isContinuing = Boolean(resumeChapter);
+  const primaryChapter = resumeChapter || firstChapter;
   const primaryHasPages = Boolean(primaryChapter && primaryChapter.pages && primaryChapter.pages.length > 0);
   const primaryExternalUrl = getSafeExternalUrl(primaryChapter?.readLink);
   const latestHasPages = Boolean(
@@ -172,7 +203,9 @@ export function MangaDetail({ manga }: MangaDetailProps) {
                   className="btn-accent tactile-sheen inline-flex items-center gap-2 px-6 py-3 min-h-[46px] text-sm font-semibold"
                 >
                   <Play size={14} className="fill-white" />
-                  Read Now · Ch. {primaryChapter.chapterNumber}
+                  {isContinuing
+                    ? `Continue Ch. ${primaryChapter.chapterNumber}`
+                    : `Read Now · Ch. ${primaryChapter.chapterNumber}`}
                 </Link>
               ) : primaryChapter && primaryExternalUrl ? (
                 <a
@@ -182,7 +215,9 @@ export function MangaDetail({ manga }: MangaDetailProps) {
                   className="btn-accent tactile-sheen inline-flex items-center gap-2 px-6 py-3 min-h-[46px] text-sm font-semibold"
                 >
                   <ExternalLink size={14} />
-                  Read Ch. {primaryChapter.chapterNumber}
+                  {isContinuing
+                    ? `Continue Ch. ${primaryChapter.chapterNumber}`
+                    : `Read Ch. ${primaryChapter.chapterNumber}`}
                 </a>
               ) : null}
 
@@ -277,7 +312,12 @@ export function MangaDetail({ manga }: MangaDetailProps) {
 
         {/* Box-Free Hairline Timeline Chapter List */}
         {manga.chapters && manga.chapters.length > 0 ? (
-          <ChapterList chapters={manga.chapters} mangaTitle={manga.title} mangaSlug={manga.slug} />
+          <ChapterList
+            chapters={manga.chapters}
+            mangaTitle={manga.title}
+            mangaSlug={manga.slug}
+            readChapters={history?.readChapters}
+          />
         ) : (
           <section
             className="mt-12 pt-10 pb-6 border-t text-center"

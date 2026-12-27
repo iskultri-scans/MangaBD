@@ -29,6 +29,7 @@ import {
 import { ChapterJumpSheet } from '@/components/reader/ChapterJumpSheet';
 import { ChapterEndCap } from '@/components/reader/ChapterEndCap';
 import { ChapterReviewSection } from '@/components/reader/ChapterReviewSection';
+import { getMangaHistory, markChapterRead, saveReadingProgress } from '@/lib/reading-history';
 
 interface ReaderPageProps {
   page: ChapterPage;
@@ -350,6 +351,59 @@ export default function ChapterReaderPage() {
   const handlePageVisible = useCallback((idx: number) => {
     setCurrentPageIdx((prev) => (prev === idx ? prev : idx));
   }, []);
+
+  const hasMovedPageRef = useRef(false);
+
+  useEffect(() => {
+    hasMovedPageRef.current = false;
+  }, [slug, activeChapter?.chapterNumber]);
+
+  // Mark chapter as read immediately when opened (localStorage-first, $0 Firestore cost)
+  useEffect(() => {
+    if (!manga || !activeChapter || manga.isAdult) return;
+    markChapterRead({
+      slug,
+      title: manga.title,
+      banglaTitle: manga.titleBn,
+      coverImage: manga.coverImage,
+      chapterNumber: activeChapter.chapterNumber,
+      chapterTitle: activeChapter.title,
+      totalPages: pages.length > 0 ? pages.length : undefined,
+    });
+  }, [manga, activeChapter, slug, pages.length]);
+
+  // Debounced page progress persistence during scrolling
+  useEffect(() => {
+    if (!manga || !activeChapter || manga.isAdult || pages.length === 0) return;
+    if (currentPageIdx > 0) {
+      hasMovedPageRef.current = true;
+    }
+    const pageNumber = currentPageIdx + 1;
+    const timer = window.setTimeout(() => {
+      if (currentPageIdx === 0 && !hasMovedPageRef.current) {
+        const existing = getMangaHistory(slug);
+        if (
+          existing &&
+          existing.lastChapterNumber === activeChapter.chapterNumber &&
+          (existing.lastPage ?? 0) > 1
+        ) {
+          return;
+        }
+      }
+      saveReadingProgress({
+        slug,
+        title: manga.title,
+        banglaTitle: manga.titleBn,
+        coverImage: manga.coverImage,
+        chapterNumber: activeChapter.chapterNumber,
+        chapterTitle: activeChapter.title,
+        page: pageNumber,
+        totalPages: pages.length,
+      });
+    }, 600);
+
+    return () => window.clearTimeout(timer);
+  }, [manga, activeChapter, slug, currentPageIdx, pages.length]);
 
   // Safe center-tap chrome toggle (ignores scrolling, pinch-zoom, long-press, and interactive elements)
   const handleReaderPointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {

@@ -158,5 +158,55 @@ export default async function MangaDetailPage({
   const genreSlugs = genres.map((g) => ({ name: g.name, slug: g.slug }));
   const plainManga = JSON.parse(JSON.stringify(result.manga)) as Manga;
 
-  return <MangaDetailClient manga={plainManga} genreSlugs={genreSlugs} />;
+  const pageUrl = `${SITE_URL}/manga/${encodeURIComponent(slug)}`;
+  const validRating =
+    typeof plainManga.rating === 'number' &&
+    Number.isFinite(plainManga.rating) &&
+    plainManga.rating > 0 &&
+    plainManga.rating <= 10;
+
+  const jsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'ComicSeries',
+    name: plainManga.title,
+    ...(plainManga.titleBn ? { alternateName: plainManga.titleBn } : {}),
+    url: pageUrl,
+    ...(plainManga.description ? { description: plainManga.description.slice(0, 500) } : {}),
+    ...(plainManga.coverImage && /^https?:\/\//i.test(plainManga.coverImage)
+      ? { image: plainManga.coverImage }
+      : {}),
+    ...(plainManga.author ? { author: { '@type': 'Person', name: plainManga.author } } : {}),
+    ...(Array.isArray(plainManga.genres) && plainManga.genres.length > 0
+      ? { genre: plainManga.genres }
+      : {}),
+    inLanguage: plainManga.language === 'bn' ? 'bn' : 'en',
+    ...(typeof plainManga.totalChapters === 'number' && plainManga.totalChapters > 0
+      ? { numberOfEpisodes: plainManga.totalChapters }
+      : {}),
+    ...(validRating
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: plainManga.rating,
+            bestRating: 10,
+            worstRating: 1,
+            ratingCount: Math.max(1, plainManga.totalChapters || 1),
+          },
+        }
+      : {}),
+  };
+
+  return (
+    <>
+      {!plainManga.isAdult && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+      <MangaDetailClient manga={plainManga} genreSlugs={genreSlugs} />
+    </>
+  );
 }

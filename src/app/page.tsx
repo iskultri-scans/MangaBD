@@ -6,10 +6,12 @@
  * ✅ Adult content cookie থেকে detect করে filter করা হয়
  */
 
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { HomeContent } from '@/components/home/HomeContent';
 import { SITE_CONFIG } from '@/lib/config';
+import { SITE_URL } from '@/lib/site-url';
 import {
   getAllGenres,
   getFeaturedManga,
@@ -23,6 +25,12 @@ import {
   type Announcement,
   type UpcomingRelease,
 } from '@/lib/firestore';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: SITE_URL,
+  },
+};
 
 // Revalidate every 5 minutes (ISR)
 export const revalidate = 300;

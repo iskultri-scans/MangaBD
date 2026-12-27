@@ -1,8 +1,19 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { Timestamp } from 'firebase-admin/firestore';
 import { getAdminFirestore, hasAdminCredentials } from '@/lib/firebase-admin';
 import { sendTelegramTextReply } from '@/lib/telegram';
 import { SITE_URL } from '@/lib/site-url';
+
+const STOP_COMMAND_REGEX = /^\/stop(@[a-z0-9_]+)?(\s|$)/i;
+
+function isMatchingWebhookSecret(incoming: string | null, expected: string): boolean {
+  if (!incoming) return false;
+  const incomingBuf = Buffer.from(incoming, 'utf8');
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  if (incomingBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(incomingBuf, expectedBuf);
+}
 
 interface TelegramUpdate {
   update_id?: number;
@@ -36,7 +47,7 @@ export async function POST(request: NextRequest) {
       }
     } else {
       const incomingSecret = request.headers.get('x-telegram-bot-api-secret-token');
-      if (incomingSecret !== expectedSecret) {
+      if (!isMatchingWebhookSecret(incomingSecret, expectedSecret)) {
         return NextResponse.json({ ok: false, error: 'Invalid webhook secret.' }, { status: 401 });
       }
     }
@@ -130,7 +141,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 2. Handle /stop (mute DMs)
-    if (text.startsWith('/stop')) {
+    if (STOP_COMMAND_REGEX.test(text)) {
       const db = getAdminFirestore();
       const snap = await db
         .collection('users')

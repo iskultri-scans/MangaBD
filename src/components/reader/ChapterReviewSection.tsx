@@ -8,7 +8,7 @@ export interface ChapterReview {
   id: string;
   mangaSlug: string;
   chapterNumber: number;
-  uid: string;
+  isOwner: boolean;
   displayName: string;
   photoURL: string | null;
   rating: number; // 1 - 5
@@ -489,7 +489,7 @@ export function ChapterReviewSection({
           <ul className="divide-y divide-white/[0.07]">
             {reviews.map((review) => {
               const initial = (review.displayName || 'R').trim().charAt(0).toUpperCase();
-              const canDelete = Boolean(user && (user.uid === review.uid || isAdmin));
+              const canDelete = Boolean(user && (review.isOwner || isAdmin));
               const isConfirmingDelete = confirmDeleteId === review.id;
               const isDeleting = deletingId === review.id;
               const isHelpfulBusy = pendingHelpfulId === review.id;

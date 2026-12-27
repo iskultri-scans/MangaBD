@@ -80,7 +80,7 @@ function toPublicReview(
     id,
     mangaSlug: data.mangaSlug,
     chapterNumber: data.chapterNumber,
-    uid: data.uid,
+    isOwner: Boolean(viewerUid && viewerUid === data.uid),
     displayName: data.displayName || 'Reader',
     photoURL: safePhotoUrl(data.photoURL),
     rating: Number(data.rating) || 0,

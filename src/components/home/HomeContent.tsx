@@ -9,6 +9,7 @@ import { LatestUpdates } from '@/components/home/LatestUpdates';
 import { GenreBar } from '@/components/home/GenreBar';
 import { LanguageSection } from '@/components/home/LanguageSection';
 import { AnnouncementBar } from '@/components/home/AnnouncementBar';
+import { ContinueReadingSection } from '@/components/home/ContinueReadingSection';
 import { UpcomingSection } from '@/components/home/UpcomingSection';
 import { useContentMode } from '@/context/ContentModeContext';
 import { SITE_CONFIG } from '@/lib/config';
@@ -52,6 +53,9 @@ export function HomeContent({
       <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Ultra-Clean One-Line Announcement Ticker Strip */}
         <AnnouncementBar announcements={announcements} loading={false} />
+
+        {/* Local-First Continue Reading Rail (hidden when history is empty) */}
+        <ContinueReadingSection />
 
         {/* 3D Perspective Top-10 Horizontal Poster Deck */}
         <TrendingSection manga={visibleTrending} loading={false} />

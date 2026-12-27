@@ -53,10 +53,69 @@ export async function generateMetadata({
   };
 }
 
-export default function ReaderLayout({
+export default async function ReaderLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ slug: string; chapter: string }>;
 }) {
-  return children;
+  const { slug, chapter } = await params;
+  const chapterLabel = decodeURIComponent(chapter || '1').trim();
+  const manga = await fetchOgMangaSummary(slug);
+  const title = manga?.title || formatSlugTitle(slug);
+  const seriesUrl = `${SITE_URL}/manga/${encodeURIComponent(slug)}`;
+  const chapterUrl = `${SITE_URL}/read/${encodeURIComponent(slug)}/${encodeURIComponent(chapterLabel)}`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: SITE_URL,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: title,
+            item: seriesUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: `Chapter ${chapterLabel}`,
+            item: chapterUrl,
+          },
+        ],
+      },
+      {
+        '@type': 'ComicIssue',
+        name: `${title} — Chapter ${chapterLabel}`,
+        issueNumber: chapterLabel,
+        url: chapterUrl,
+        isPartOf: {
+          '@type': 'ComicSeries',
+          name: title,
+          url: seriesUrl,
+        },
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
+      {children}
+    </>
+  );
 }

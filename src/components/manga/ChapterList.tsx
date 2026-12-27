@@ -1,26 +1,38 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { BookOpen, ExternalLink, ChevronUp, Search, ArrowUpRight } from 'lucide-react';
+import { BookOpen, ExternalLink, ChevronUp, Search, ArrowUpRight, Check } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
+import { getMangaHistory } from '@/lib/reading-history';
 import type { Chapter } from '@/lib/firestore';
 
 interface ChapterListProps {
   chapters: Chapter[];
   mangaTitle: string;
   mangaSlug: string;
+  readChapters?: number[];
 }
 
-export function ChapterList({ chapters, mangaTitle, mangaSlug }: ChapterListProps) {
+export function ChapterList({ chapters, mangaTitle, mangaSlug, readChapters }: ChapterListProps) {
   const [expanded, setExpanded] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortAsc, setSortAsc] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [localReadChapters, setLocalReadChapters] = useState<number[]>([]);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    if (readChapters === undefined) {
+      const entry = getMangaHistory(mangaSlug);
+      setLocalReadChapters(entry?.readChapters || []);
+    }
+  }, [mangaSlug, readChapters]);
+
+  const readSet = useMemo(() => {
+    const source = readChapters !== undefined ? readChapters : localReadChapters;
+    return new Set(source);
+  }, [readChapters, localReadChapters]);
 
   const filteredChapters = chapters.filter(
     (ch) =>
@@ -125,17 +137,41 @@ export function ChapterList({ chapters, mangaTitle, mangaSlug }: ChapterListProp
                     : null;
                 const dateLabel =
                   mounted && chapter.createdAt ? formatDate(chapter.createdAt) : '';
+                const isRead = mounted && readSet.has(chapter.chapterNumber);
 
                 const rowInner = (
                   <>
                     <div className="flex items-center gap-3.5 sm:gap-5 flex-1 min-w-0">
-                      <span className="shrink-0 w-10 sm:w-12 font-mono-num text-sm sm:text-base font-bold text-[var(--accent)]/85 group-hover:text-[var(--accent)] transition-colors">
+                      <span
+                        className={`shrink-0 w-10 sm:w-12 font-mono-num text-sm sm:text-base font-bold transition-colors ${
+                          isRead
+                            ? 'text-[var(--text-muted)] group-hover:text-[var(--accent)]'
+                            : 'text-[var(--accent)]/85 group-hover:text-[var(--accent)]'
+                        }`}
+                      >
                         {String(chapter.chapterNumber).padStart(2, '0')}
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm sm:text-[15px] font-medium text-[var(--text-primary)] truncate group-hover:text-[var(--accent)] transition-colors">
-                          {chapter.title || `Chapter ${chapter.chapterNumber}`}
+                        <p
+                          className={`text-sm sm:text-[15px] font-medium truncate transition-colors flex items-center gap-1.5 ${
+                            isRead
+                              ? 'text-[var(--text-muted)] group-hover:text-[var(--accent)]'
+                              : 'text-[var(--text-primary)] group-hover:text-[var(--accent)]'
+                          }`}
+                        >
+                          <span className="truncate">
+                            {chapter.title || `Chapter ${chapter.chapterNumber}`}
+                          </span>
+                          {isRead && (
+                            <span
+                              className="inline-flex items-center justify-center shrink-0 w-4 h-4 rounded-full bg-[var(--accent)]/12 text-[var(--accent)]"
+                              title="Already read"
+                              aria-label="Read"
+                            >
+                              <Check size={10} strokeWidth={2.75} />
+                            </span>
+                          )}
                         </p>
                         <p className="text-[11px] sm:text-xs text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5 truncate font-mono-num">
                           <span>{hasPages ? `${hostedCount} pages` : mangaTitle}</span>
@@ -145,15 +181,27 @@ export function ChapterList({ chapters, mangaTitle, mangaSlug }: ChapterListProp
                               <span>{dateLabel}</span>
                             </>
                           )}
+                          {isRead && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="text-[var(--text-muted)]">Read</span>
+                            </>
+                          )}
                         </p>
                       </div>
                     </div>
 
-                    <span className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition-colors bg-[var(--bg-subtle)] text-[var(--text-primary)] group-hover:bg-[var(--accent)] group-hover:text-white">
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition-colors ${
+                        isRead
+                          ? 'bg-[var(--bg-subtle)] text-[var(--text-muted)] group-hover:bg-[var(--accent)] group-hover:text-white'
+                          : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] group-hover:bg-[var(--accent)] group-hover:text-white'
+                      }`}
+                    >
                       {hasPages ? (
                         <>
-                          <BookOpen size={13} />
-                          Read
+                          {isRead ? <Check size={13} /> : <BookOpen size={13} />}
+                          {isRead ? 'Read again' : 'Read'}
                         </>
                       ) : safeExternal ? (
                         <>
@@ -169,8 +217,9 @@ export function ChapterList({ chapters, mangaTitle, mangaSlug }: ChapterListProp
                   </>
                 );
 
-                const rowClass =
-                  'group w-full flex items-center justify-between gap-3 py-3.5 sm:py-4 px-2 sm:px-3 min-h-[60px] border-b last:border-b-0 transition-colors hover:bg-[var(--bg-subtle)]';
+                const rowClass = `group w-full flex items-center justify-between gap-3 py-3.5 sm:py-4 px-2 sm:px-3 min-h-[60px] border-b last:border-b-0 transition-colors hover:bg-[var(--bg-subtle)] ${
+                  isRead ? 'opacity-75 hover:opacity-100' : ''
+                }`;
 
                 if (hasPages) {
                   return (
