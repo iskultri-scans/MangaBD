@@ -81,11 +81,16 @@ export function TelegramConnectCard() {
         clearInterval(interval);
         return;
       }
+      if (document.hidden) return;
       fetchStatus(true);
     }, POLL_INTERVAL_MS);
 
     const handleReturn = () => {
       if (document.visibilityState === 'visible') {
+        if (Date.now() - startedAt > MAX_POLL_DURATION_MS) {
+          clearInterval(interval);
+          return;
+        }
         fetchStatus(true);
       }
     };

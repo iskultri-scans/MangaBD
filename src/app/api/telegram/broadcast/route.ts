@@ -12,6 +12,7 @@ import {
 
 const DM_BATCH_SIZE = 20;
 const DM_BATCH_DELAY_MS = 1000;
+const BOOKMARK_CHECK_BATCH_SIZE = 25;
 
 interface BroadcastRequestBody {
   type?: 'chapter' | 'manga' | 'announcement';
@@ -205,24 +206,37 @@ export async function POST(request: NextRequest) {
           .get();
 
         const eligibleTargets: { uid: string; chatId: string }[] = [];
-
-        for (const userDoc of usersSnap.docs) {
+        const candidateDocs = usersSnap.docs.filter((userDoc) => {
           const data = userDoc.data();
-          if (!data.telegramChatId || data.telegramBlocked === true) continue;
+          return Boolean(data.telegramChatId) && data.telegramBlocked !== true;
+        });
 
-          if (type === 'chapter' && body.mangaId) {
-            // Only DM users who bookmarked this specific manga
-            const bookmarkSnap = await userDoc.ref
-              .collection('bookmarks')
-              .doc(body.mangaId)
-              .get();
-            if (!bookmarkSnap.exists) continue;
+        if (type === 'chapter' && body.mangaId) {
+          // Only DM users who bookmarked this specific manga (chunked parallel reads)
+          const targetMangaId = body.mangaId;
+          for (let i = 0; i < candidateDocs.length; i += BOOKMARK_CHECK_BATCH_SIZE) {
+            const chunk = candidateDocs.slice(i, i + BOOKMARK_CHECK_BATCH_SIZE);
+            const bookmarkSnaps = await Promise.all(
+              chunk.map((userDoc) =>
+                userDoc.ref.collection('bookmarks').doc(targetMangaId).get()
+              )
+            );
+            for (let j = 0; j < chunk.length; j += 1) {
+              if (bookmarkSnaps[j]?.exists) {
+                eligibleTargets.push({
+                  uid: chunk[j].id,
+                  chatId: String(chunk[j].data().telegramChatId),
+                });
+              }
+            }
           }
-
-          eligibleTargets.push({
-            uid: userDoc.id,
-            chatId: String(data.telegramChatId),
-          });
+        } else {
+          for (const userDoc of candidateDocs) {
+            eligibleTargets.push({
+              uid: userDoc.id,
+              chatId: String(userDoc.data().telegramChatId),
+            });
+          }
         }
 
         dmTargeted = eligibleTargets.length;

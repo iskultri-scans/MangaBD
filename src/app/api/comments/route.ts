@@ -153,8 +153,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Optional auth solely to compute likedByMe cleanly without leaking helpfulUids
-    const viewer = await verifyBearerUser(request);
+    // Optional auth solely to compute likedByMe/isOwner cleanly without leaking helpfulUids/uid
+    const hasBearerHeader = Boolean(request.headers.get('authorization')?.startsWith('Bearer '));
+    const viewer = hasBearerHeader ? await verifyBearerUser(request) : null;
     const db = getAdminFirestore();
 
     // Two equality filters only — no orderBy — avoids requiring a composite Firestore index
@@ -177,11 +178,21 @@ export async function GET(request: NextRequest) {
     const ratingSum = reviews.reduce((acc, r) => acc + r.rating, 0);
     const average = ratingCount > 0 ? Number((ratingSum / ratingCount).toFixed(2)) : 0;
 
-    return NextResponse.json({
-      ok: true,
-      reviews,
-      summary: { average, count: ratingCount },
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        reviews,
+        summary: { average, count: ratingCount },
+      },
+      {
+        headers: {
+          'Cache-Control': hasBearerHeader
+            ? 'private, no-store'
+            : 'public, s-maxage=30, stale-while-revalidate=60',
+          Vary: 'Authorization',
+        },
+      }
+    );
   } catch (error) {
     return handleFirestoreError('GET', error);
   }

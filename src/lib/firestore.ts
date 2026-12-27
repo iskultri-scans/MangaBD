@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  getCountFromServer,
   addDoc,
   setDoc,
   updateDoc,
@@ -579,16 +580,23 @@ export async function getBookmarkedManga(userId: string): Promise<Manga[]> {
 
 export async function getStats() {
   try {
-    const q = query(collection(getFirebaseDb(), 'manga'), orderBy('createdAt', 'desc'));
-    const snap = await getDocs(q);
-    const allManga = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Manga);
+    const mangaCol = collection(getFirebaseDb(), 'manga');
+    const [totalSnap, enSnap, bnSnap, ongoingSnap, completedSnap, recentSnap] = await Promise.all([
+      getCountFromServer(mangaCol),
+      getCountFromServer(query(mangaCol, where('language', '==', 'en'))),
+      getCountFromServer(query(mangaCol, where('language', '==', 'bn'))),
+      getCountFromServer(query(mangaCol, where('status', '==', 'ongoing'))),
+      getCountFromServer(query(mangaCol, where('status', '==', 'completed'))),
+      getDocs(query(mangaCol, orderBy('createdAt', 'desc'), limit(5))),
+    ]);
+
     return {
-      total: allManga.length,
-      en: allManga.filter((m) => m.language === 'en').length,
-      bn: allManga.filter((m) => m.language === 'bn').length,
-      ongoing: allManga.filter((m) => m.status === 'ongoing').length,
-      completed: allManga.filter((m) => m.status === 'completed').length,
-      recent: allManga.slice(0, 5),
+      total: totalSnap.data().count,
+      en: enSnap.data().count,
+      bn: bnSnap.data().count,
+      ongoing: ongoingSnap.data().count,
+      completed: completedSnap.data().count,
+      recent: recentSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Manga),
     };
   } catch (error) {
     console.error('Error fetching admin stats:', error);

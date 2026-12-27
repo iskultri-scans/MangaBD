@@ -13,6 +13,27 @@ const FETCH_TIMEOUT_MS = 8000;
 
 const cache = new Map<string, { data: unknown; timestamp: number }>();
 const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+const CACHE_MAX_ENTRIES = 200;
+
+function setCacheEntry(key: string, data: unknown) {
+  const now = Date.now();
+  if (cache.has(key)) {
+    cache.delete(key);
+  }
+  cache.set(key, { data, timestamp: now });
+  if (cache.size > CACHE_MAX_ENTRIES) {
+    for (const [k, v] of cache) {
+      if (now - v.timestamp >= CACHE_TTL) {
+        cache.delete(k);
+      }
+    }
+    while (cache.size > CACHE_MAX_ENTRIES) {
+      const oldestKey = cache.keys().next().value;
+      if (oldestKey === undefined) break;
+      cache.delete(oldestKey);
+    }
+  }
+}
 
 async function fetchJikanDetail(malId: string): Promise<JikanMangaSearchResult | null> {
   const url = `${JIKAN_BASE}/manga/${encodeURIComponent(malId)}/full`;
@@ -112,8 +133,13 @@ export async function GET(request: NextRequest) {
 
   const cacheKey = `detail:${source}:${id}`;
   const cached = cache.get(cacheKey);
-  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
-    return NextResponse.json(cached.data);
+  if (cached) {
+    if (Date.now() - cached.timestamp < CACHE_TTL) {
+      cache.delete(cacheKey);
+      cache.set(cacheKey, cached);
+      return NextResponse.json(cached.data);
+    }
+    cache.delete(cacheKey);
   }
 
   try {
@@ -131,7 +157,7 @@ export async function GET(request: NextRequest) {
     }
 
     const payload = { data };
-    cache.set(cacheKey, { data: payload, timestamp: Date.now() });
+    setCacheEntry(cacheKey, payload);
     return NextResponse.json(payload);
   } catch (error) {
     console.error('[API /manga/detail] Error:', error);

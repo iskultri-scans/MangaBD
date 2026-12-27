@@ -1,4 +1,6 @@
-const CACHE_NAME = 'mangabd-v3';
+const CACHE_NAME = 'mangabd-v4';
+const MEDIA_CACHE_NAME = 'mangabd-media-v4';
+const MAX_MEDIA_CACHE_ENTRIES = 150;
 const STATIC_ASSETS = [
   '/manifest.json',
   '/brand/mangabd-mark.svg',
@@ -6,6 +8,21 @@ const STATIC_ASSETS = [
   '/icons/icon-512x512.png',
   '/no-cover.png',
 ];
+
+const MEDIA_EXT_REGEX = /\.(png|jpg|jpeg|webp|avif|svg|gif|ico|woff2?)$/i;
+
+async function trimCache(cacheName, maxEntries) {
+  try {
+    const cache = await caches.open(cacheName);
+    const keys = await cache.keys();
+    if (keys.length > maxEntries) {
+      const overflow = keys.length - maxEntries;
+      await Promise.all(keys.slice(0, overflow).map((key) => cache.delete(key)));
+    }
+  } catch {
+    // Ignore storage eviction errors
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,7 +38,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name !== CACHE_NAME)
+          .filter((name) => name !== CACHE_NAME && name !== MEDIA_CACHE_NAME)
           .map((name) => caches.delete(name))
       );
     })
@@ -34,35 +51,49 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Never intercept Next.js internal chunks, HMR, API routes, or Firebase/external calls
+  const isTelegramImageProxy = url.pathname.startsWith('/api/image/');
+
+  // Never intercept Next.js internal chunks, HMR, or non-image API routes
   if (
-    url.origin !== self.location.origin ||
     url.pathname.startsWith('/_next/') ||
-    url.pathname.startsWith('/api/')
+    (url.pathname.startsWith('/api/') && !isTelegramImageProxy)
   ) {
     return;
   }
 
   // Always network-first for HTML documents and scripts/styles
-  if (request.mode === 'navigate' || url.pathname.match(/\.(js|css)$/)) {
+  if (request.mode === 'navigate' || /\.(js|css)$/i.test(url.pathname)) {
     event.respondWith(
       fetch(request).catch(() => caches.match(request))
     );
     return;
   }
 
-  // Cache static media/icons/fonts with network fallback
-  if (url.pathname.match(/\.(png|jpg|jpeg|svg|gif|ico|woff2?)$/)) {
+  // Cache static media/icons/fonts (.webp/.avif included) and /api/image/ with bounded eviction
+  if (isTelegramImageProxy || MEDIA_EXT_REGEX.test(url.pathname)) {
+    const isExplicitRetry = isTelegramImageProxy && url.searchParams.has('retry');
+
     event.respondWith(
-      caches.match(request).then((cached) => {
+      (isExplicitRetry ? Promise.resolve(undefined) : caches.match(request)).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((response) => {
-          if (response.ok) {
+          const contentType = response.headers.get('content-type') || '';
+          const shouldCache =
+            response.ok &&
+            response.status === 200 &&
+            (!isTelegramImageProxy || contentType.startsWith('image/'));
+
+          if (shouldCache) {
             const cloned = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, cloned);
-            });
+            event.waitUntil(
+              caches
+                .open(MEDIA_CACHE_NAME)
+                .then((cache) => cache.put(request, cloned))
+                .then(() => trimCache(MEDIA_CACHE_NAME, MAX_MEDIA_CACHE_ENTRIES))
+                .catch(() => {})
+            );
           }
           return response;
         });

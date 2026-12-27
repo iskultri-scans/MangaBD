@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   ChevronLeft,
   ChevronRight,
@@ -124,6 +124,16 @@ function ReaderPageImage({
     setRetryCount((prev) => prev + 1);
   };
 
+  const hasDimensions =
+    typeof page.width === 'number' &&
+    typeof page.height === 'number' &&
+    Number.isFinite(page.width) &&
+    Number.isFinite(page.height) &&
+    page.width > 0 &&
+    page.height > 0;
+  const reservedAspectRatio =
+    status === 'loading' && hasDimensions ? `${page.width} / ${page.height}` : undefined;
+
   return (
     <figure
       ref={figureRef}
@@ -132,10 +142,14 @@ function ReaderPageImage({
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
       className="relative w-full m-0 p-0 border-0 rounded-none leading-[0] select-none"
-      style={{ background: canvasHex }}
+      style={{ background: canvasHex, aspectRatio: reservedAspectRatio }}
     >
       {status === 'loading' && (
-        <div className="w-full min-h-[280px] sm:min-h-[420px] flex flex-col items-center justify-center gap-2 text-zinc-400 leading-normal bg-[#111115]">
+        <div
+          className={`${
+            hasDimensions ? 'absolute inset-0' : 'w-full min-h-[280px] sm:min-h-[420px]'
+          } flex flex-col items-center justify-center gap-2 text-zinc-400 leading-normal bg-[#111115]`}
+        >
           <Loader2 size={22} className="animate-spin text-[var(--accent)]" />
           <span className="font-mono-num tabular-nums text-xs">
             Loading page {page.pageNumber} / {totalPages}
@@ -168,6 +182,8 @@ function ReaderPageImage({
             key={`${page.fileId}-${retryCount}`}
             src={src}
             alt={`${mangaTitle} Chapter ${chapterNumber} — Page ${page.pageNumber}`}
+            width={hasDimensions ? page.width : undefined}
+            height={hasDimensions ? page.height : undefined}
             loading={index < 2 || eager ? 'eager' : 'lazy'}
             decoding="async"
             fetchPriority={index === 0 || eager ? 'high' : 'auto'}
@@ -202,6 +218,7 @@ const READER_HEADER_OFFSET = 56;
 
 export default function ChapterReaderPage() {
   const params = useParams<{ slug: string; chapter: string }>();
+  const router = useRouter();
   const slug = typeof params?.slug === 'string' ? decodeURIComponent(params.slug) : '';
   const chapterParam = typeof params?.chapter === 'string' ? decodeURIComponent(params.chapter) : '';
 
@@ -821,6 +838,37 @@ export default function ChapterReaderPage() {
     setChromeVisible(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  // Desktop keyboard navigation: ArrowLeft / ArrowRight for Prev / Next chapter
+  useEffect(() => {
+    if (!manga || manga.isAdult || settingsOpen || jumpOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]'))
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowLeft' && prevChapter) {
+        e.preventDefault();
+        router.push(`/read/${encodeURIComponent(slug)}/${prevChapter.chapterNumber}`);
+      } else if (e.key === 'ArrowRight' && nextChapter) {
+        e.preventDefault();
+        router.push(`/read/${encodeURIComponent(slug)}/${nextChapter.chapterNumber}`);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [jumpOpen, manga, nextChapter, prevChapter, router, settingsOpen, slug]);
 
   const canvasHex = READER_CANVAS_HEX[settings.canvasTone];
   const effectiveChromeVisible = chromeVisible || settingsOpen || jumpOpen;

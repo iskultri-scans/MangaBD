@@ -8,6 +8,27 @@ const FETCH_TIMEOUT_MS = 7000;
 
 const cache = new Map<string, { data: unknown; timestamp: number }>();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const CACHE_MAX_ENTRIES = 200;
+
+function setCacheEntry(key: string, data: unknown) {
+  const now = Date.now();
+  if (cache.has(key)) {
+    cache.delete(key);
+  }
+  cache.set(key, { data, timestamp: now });
+  if (cache.size > CACHE_MAX_ENTRIES) {
+    for (const [k, v] of cache) {
+      if (now - v.timestamp >= CACHE_TTL) {
+        cache.delete(k);
+      }
+    }
+    while (cache.size > CACHE_MAX_ENTRIES) {
+      const oldestKey = cache.keys().next().value;
+      if (oldestKey === undefined) break;
+      cache.delete(oldestKey);
+    }
+  }
+}
 
 function mapAniListStatus(status: string | null): string {
   switch (status) {
@@ -311,8 +332,13 @@ export async function GET(request: NextRequest) {
 
   const cacheKey = `search:${preferredSource || 'auto'}:${query.toLowerCase()}:${limit}`;
   const cached = cache.get(cacheKey);
-  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
-    return NextResponse.json(cached.data);
+  if (cached) {
+    if (Date.now() - cached.timestamp < CACHE_TTL) {
+      cache.delete(cacheKey);
+      cache.set(cacheKey, cached);
+      return NextResponse.json(cached.data);
+    }
+    cache.delete(cacheKey);
   }
 
   const providers: { name: MetadataSource; fn: () => Promise<JikanMangaSearchResult[]> }[] =
@@ -333,7 +359,7 @@ export async function GET(request: NextRequest) {
       const results = await provider.fn();
       if (results.length > 0) {
         const payload = { data: results, provider: provider.name };
-        cache.set(cacheKey, { data: payload, timestamp: Date.now() });
+        setCacheEntry(cacheKey, payload);
         return NextResponse.json(payload);
       }
     } catch (err) {
