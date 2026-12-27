@@ -17,6 +17,8 @@ export interface ReadingHistoryEntry {
   lastChapterTitle?: string;
   /** 1-indexed page number */
   lastPage?: number;
+  /** Scroll offset ratio within lastPage, clamped to 0..1 */
+  lastPageOffsetRatio?: number;
   totalPages?: number;
   readChapters: number[];
   /** Unix timestamp in milliseconds */
@@ -42,6 +44,8 @@ export interface SaveReadingProgressInput {
   chapterTitle?: string;
   /** 1-indexed page number */
   page: number;
+  /** Scroll offset ratio within page, clamped to 0..1 */
+  offsetRatio?: number;
   totalPages?: number;
 }
 
@@ -63,6 +67,12 @@ function normalizePositiveInt(value: unknown): number | undefined {
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
   const rounded = Math.round(value);
   return rounded >= 1 ? rounded : undefined;
+}
+
+function normalizeRatio(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  const clamped = Math.min(1, Math.max(0, value));
+  return Math.round(clamped * 10000) / 10000;
 }
 
 function normalizeChapterNumber(value: unknown): number | null {
@@ -100,6 +110,7 @@ function sanitizeEntry(raw: unknown, fallbackSlug?: string): ReadingHistoryEntry
       ? obj.lastChapterTitle.trim()
       : undefined;
   const lastPage = normalizePositiveInt(obj.lastPage);
+  const lastPageOffsetRatio = normalizeRatio(obj.lastPageOffsetRatio);
   const totalPages = normalizePositiveInt(obj.totalPages);
   const readChapters = sanitizeReadChapters(obj.readChapters);
   if (!readChapters.includes(lastChapterNumber)) {
@@ -119,6 +130,7 @@ function sanitizeEntry(raw: unknown, fallbackSlug?: string): ReadingHistoryEntry
     lastChapterNumber,
     ...(lastChapterTitle ? { lastChapterTitle } : {}),
     ...(lastPage ? { lastPage } : {}),
+    ...(lastPageOffsetRatio !== undefined ? { lastPageOffsetRatio } : {}),
     ...(totalPages ? { totalPages } : {}),
     readChapters,
     updatedAt,
@@ -194,6 +206,7 @@ export function markChapterRead(input: MarkChapterReadInput): ReadingHistoryEntr
   const nextTotalPages =
     normalizePositiveInt(input.totalPages) ?? (isSameChapter ? prev?.totalPages : undefined);
   const nextLastPage = isSameChapter ? prev?.lastPage : undefined;
+  const nextLastPageOffsetRatio = isSameChapter ? prev?.lastPageOffsetRatio : undefined;
 
   const entry: ReadingHistoryEntry = {
     slug,
@@ -203,6 +216,7 @@ export function markChapterRead(input: MarkChapterReadInput): ReadingHistoryEntr
     lastChapterNumber: chapterNumber,
     ...(nextChapterTitle ? { lastChapterTitle: nextChapterTitle } : {}),
     ...(nextLastPage ? { lastPage: nextLastPage } : {}),
+    ...(nextLastPageOffsetRatio !== undefined ? { lastPageOffsetRatio: nextLastPageOffsetRatio } : {}),
     ...(nextTotalPages ? { totalPages: nextTotalPages } : {}),
     readChapters: addChapterToSet(prev?.readChapters || [], chapterNumber),
     updatedAt: Date.now(),
@@ -230,6 +244,13 @@ export function saveReadingProgress(input: SaveReadingProgressInput): ReadingHis
   const totalPages =
     normalizePositiveInt(input.totalPages) ?? (isSameChapter ? prev?.totalPages : undefined);
   const clampedPage = totalPages ? Math.min(page, totalPages) : page;
+  const inputOffsetRatio = normalizeRatio(input.offsetRatio);
+  const nextLastPageOffsetRatio =
+    inputOffsetRatio !== undefined
+      ? inputOffsetRatio
+      : isSameChapter && prev?.lastPage === clampedPage
+        ? prev?.lastPageOffsetRatio
+        : undefined;
   const nextCover = sanitizeCoverImage(input.coverImage) || prev?.coverImage || '';
   const nextBanglaTitle = input.banglaTitle?.trim() || prev?.banglaTitle;
   const nextChapterTitle =
@@ -244,6 +265,7 @@ export function saveReadingProgress(input: SaveReadingProgressInput): ReadingHis
     lastChapterNumber: chapterNumber,
     ...(nextChapterTitle ? { lastChapterTitle: nextChapterTitle } : {}),
     lastPage: clampedPage,
+    ...(nextLastPageOffsetRatio !== undefined ? { lastPageOffsetRatio: nextLastPageOffsetRatio } : {}),
     ...(totalPages ? { totalPages } : {}),
     readChapters: addChapterToSet(prev?.readChapters || [], chapterNumber),
     updatedAt: Date.now(),
