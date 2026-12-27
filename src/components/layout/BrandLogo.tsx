@@ -9,13 +9,13 @@ interface BrandLogoProps {
 
 /**
  * Central MangaBD brand mark + wordmark.
- * To swap the logo later, replace `/public/brand/mangabd-mark.svg`
+ * To swap the logo later, replace `/public/brand/mangabd-mark.png`
  * or set `NEXT_PUBLIC_BRAND_LOGO_URL`.
  */
 export const BRAND_ASSET_PATHS = {
-  mark: process.env.NEXT_PUBLIC_BRAND_LOGO_URL || '/brand/mangabd-mark.svg',
+  mark: process.env.NEXT_PUBLIC_BRAND_LOGO_URL || '/brand/mangabd-mark.png',
   wordmark: '/brand/mangabd-wordmark.svg',
-  favicon: '/icon.svg',
+  favicon: '/icons/favicon-32x32.png',
   ogImage: '/og-default.png',
 } as const;
 
@@ -26,59 +26,15 @@ export function BrandMark({
   size?: number;
   className?: string;
 }) {
-  if (process.env.NEXT_PUBLIC_BRAND_LOGO_URL) {
-    return (
-      <img
-        src={BRAND_ASSET_PATHS.mark}
-        alt="MangaBD"
-        width={size}
-        height={size}
-        className={`shrink-0 rounded-md object-contain ${className}`}
-      />
-    );
-  }
-
   return (
-    <svg
+    <img
+      src={BRAND_ASSET_PATHS.mark}
+      alt="MangaBD"
       width={size}
       height={size}
-      viewBox="0 0 64 64"
-      fill="none"
-      aria-hidden="true"
-      className={`shrink-0 ${className}`}
-    >
-      <rect width="64" height="64" rx="14" fill="#0B0B0E" />
-      <rect
-        x="2"
-        y="2"
-        width="60"
-        height="60"
-        rx="12"
-        stroke="var(--accent)"
-        strokeOpacity="0.45"
-        strokeWidth="2"
-      />
-      <path
-        d="M14 17C14 14.7909 15.7909 13 18 13H46C48.2091 13 50 14.7909 50 17V39C50 41.2091 48.2091 43 46 43H31L21 51V43H18C15.7909 43 14 41.2091 14 39V17Z"
-        fill="#18181D"
-        stroke="#F4F4F5"
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M21 34V22L32 29L43 22V34"
-        stroke="var(--accent)"
-        strokeWidth="3.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M32 29V35"
-        stroke="#F4F4F5"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
+      decoding="async"
+      className={`shrink-0 rounded-[22%] object-cover ring-1 ring-black/10 dark:ring-white/15 shadow-sm select-none ${className}`}
+    />
   );
 }
 

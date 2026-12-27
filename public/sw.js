@@ -1,9 +1,11 @@
-const CACHE_NAME = 'mangabd-v4';
-const MEDIA_CACHE_NAME = 'mangabd-media-v4';
+const CACHE_NAME = 'mangabd-v5';
+const MEDIA_CACHE_NAME = 'mangabd-media-v5';
 const MAX_MEDIA_CACHE_ENTRIES = 150;
 const STATIC_ASSETS = [
   '/manifest.json',
-  '/brand/mangabd-mark.svg',
+  '/brand/mangabd-mark.png',
+  '/icons/favicon-32x32.png',
+  '/icons/apple-touch-icon.png',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   '/no-cover.png',
