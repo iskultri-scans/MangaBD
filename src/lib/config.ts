@@ -8,10 +8,14 @@ export const SITE_CONFIG = {
   description:
     'Your premier Bengali & English manga directory and reader hub. Discover trending series, track chapters, and get instant Telegram alerts.',
 
-  // Social Media Links (empty when env var is not set)
+  // Social Media Links (env vars override official MangaBD defaults)
   social: {
-    facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || '',
-    telegram: process.env.NEXT_PUBLIC_TELEGRAM_URL || '',
+    facebook:
+      process.env.NEXT_PUBLIC_FACEBOOK_URL ||
+      'https://www.facebook.com/share/1G4XemYRX8/',
+    telegram:
+      process.env.NEXT_PUBLIC_TELEGRAM_URL ||
+      'https://t.me/manga_bd',
   },
   telegramBotUrl:
     process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL || 'https://t.me/bong_manga_bot',
